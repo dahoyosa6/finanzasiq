@@ -1,0 +1,2430 @@
+/* ============================================================
+   FinanzasIQ · Tema EDITORIAL
+   ----------------------------------------------------------------
+   Quinto tema (agregado a dark / banco / neon / sunset). Aplica el
+   lenguaje visual "El Diario Financiero": oscuro warm, tipografías
+   editoriales (Newsreader serif + Public Sans + JetBrains Mono),
+   bordes finos, esquinas casi rectas, acento dorado.
+   
+   ⚠ Este archivo DEBE cargarse DESPUÉS de styles.css.
+   
+   Cómo activarlo:
+     <html data-theme="editorial">
+   Tu theme picker existente puede agregar la opción (ver HANDOFF.md).
+   ============================================================ */
+
+/* ── Fuentes editoriales (Google Fonts) ─────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+/* ── Tokens del tema ────────────────────────────────────────── */
+[data-theme="editorial"] {
+  color-scheme: dark;
+
+  /* Brand */
+  --brand-primary:       #d4a857;   /* dorado editorial */
+  --brand-primary-dark:  #b88f3e;
+  --brand-primary-soft:  rgba(212,168,87,.14);
+  --brand-accent:        #7bc88f;
+  --brand-warning:       #e6b54e;
+  --brand-danger:        #e87a7a;
+  --brand-info:          #7ba8ff;
+
+  /* Backgrounds */
+  --bg-body:             #13161b;
+  --bg-surface:          #181c22;
+  --bg-card:             #1a1e25;
+  --bg-card-elevated:    #21262e;
+  --bg-secondary:        #181c22;
+  --bg-input:            #21262e;
+  --bg-hover:            #21262e;
+  --bg-muted:            #181c22;
+  --bg-tint:             rgba(212,168,87,.06);
+  --bg-tint-strong:      rgba(212,168,87,.14);
+
+  /* Sidebar / topbar */
+  --bg-sidebar:          #0e1116;
+  --bg-sidebar-hover:    #181c22;
+  --bg-sidebar-active:   rgba(212,168,87,.18);
+  --bg-topbar:           #13161b;
+  --bg-topbar-border:    rgba(255,255,255,.10);
+
+  /* Borders */
+  --border-color:        rgba(255,255,255,.08);
+  --border-subtle:       rgba(255,255,255,.04);
+  --border-tinted:       rgba(212,168,87,.22);
+
+  /* Text */
+  --text-primary:        #e9e5db;   /* warm off-white */
+  --text-secondary:      #a8a59d;
+  --text-tertiary:       #9a958c;   /* muted warm — AA ≥4.5:1 sobre cards (era #6e6e6e, 3.28:1 → fallaba) */
+  --text-on-dark:        #e9e5db;
+  --text-on-dark-muted:  #9a958c;
+
+  /* KPI dim versions */
+  --kpi-green-bg:        rgba(123,200,143,.14);
+  --kpi-green-fg:        #7bc88f;
+  --kpi-red-bg:          rgba(232,122,122,.14);
+  --kpi-red-fg:          #e87a7a;
+  --kpi-blue-bg:         rgba(123,168,255,.14);
+  --kpi-blue-fg:         #7ba8ff;
+  --kpi-orange-bg:       rgba(230,181,78,.14);
+  --kpi-orange-fg:       #e6b54e;
+  --kpi-teal-bg:         rgba(95,176,176,.14);
+  --kpi-teal-fg:         #7ec5c5;
+
+  /* Shadows planas (editorial = sin elevación gratuita) */
+  --sh-sm:               none;
+  --sh-md:               none;
+  --sh-lg:               0 8px 24px rgba(0,0,0,.4);
+  --glow-primary:        0 0 0 2px rgba(212,168,87,.35);
+  --gradient-brand:      linear-gradient(135deg, #d4a857 0%, #b88f3e 100%);
+  --gradient-hero:       linear-gradient(135deg, #d4a857 0%, #8b6c2c 100%);
+
+  /* Type scale */
+  --font-family:         'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif:          'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-mono:           'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* Radii — casi rectos */
+  --r-sm:                2px;
+  --r-md:                3px;
+  --r-lg:                4px;
+  --r-xl:                6px;
+  --r-full:              999px;
+}
+
+/* ============================================================
+   ESTRUCTURA — overrides scoped al tema editorial
+   ============================================================ */
+
+/* Body: textura sutil */
+[data-theme="editorial"] body {
+  letter-spacing: 0.005em;
+}
+
+/* Topbar */
+[data-theme="editorial"] .topbar {
+  border-bottom: 1px solid var(--border-color) !important;
+  background: var(--bg-topbar) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+[data-theme="editorial"] .topbar-title h1 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 28px;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+[data-theme="editorial"] .topbar-subtitle {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+/* Sidebar */
+[data-theme="editorial"] .sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-color);
+}
+[data-theme="editorial"] .logo-text {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+[data-theme="editorial"] .logo-icon {
+  background: var(--brand-primary-soft);
+  border-radius: 2px;
+  color: var(--brand-primary);
+}
+[data-theme="editorial"] .nav-item {
+  border-radius: 2px;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.005em;
+}
+[data-theme="editorial"] .nav-item.active {
+  background: var(--bg-sidebar-active) !important;
+  color: var(--brand-primary);
+  border-left: 2px solid var(--brand-primary);
+  padding-left: calc(var(--sp-3) - 2px);
+}
+[data-theme="editorial"] .nav-badge {
+  background: var(--brand-danger);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  border-radius: 2px;
+}
+[data-theme="editorial"] .user-avatar {
+  background: var(--gradient-brand);
+  border-radius: 2px;
+}
+[data-theme="editorial"] .user-name {
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+[data-theme="editorial"] .user-status {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+/* Cards */
+[data-theme="editorial"] .card,
+[data-theme="editorial"] .patrimonio-hero {
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  background: var(--bg-card) !important;
+}
+[data-theme="editorial"] .card-header {
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+[data-theme="editorial"] .card-header h3 {
+  font-family: var(--font-serif) !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  color: var(--text-primary) !important;
+}
+[data-theme="editorial"] .card-link {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+[data-theme="editorial"] .card-link:hover {
+  text-decoration: underline;
+}
+
+/* Eyebrow = badge-period editorial style */
+[data-theme="editorial"] .badge-period {
+  background: transparent;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  font-weight: 500;
+}
+
+/* KPIs */
+[data-theme="editorial"] .kpi-card {
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+  background: var(--bg-card) !important;
+  box-shadow: none !important;
+}
+[data-theme="editorial"] .kpi-card:hover {
+  border-color: var(--brand-primary) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+[data-theme="editorial"] .kpi-label {
+  font-family: var(--font-mono);
+  font-size: 11px;            /* piso legibilidad (era 9.5px) */
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+[data-theme="editorial"] .kpi-period {
+  font-family: var(--font-mono);
+  font-size: 11px;            /* piso legibilidad (era 9.5px) */
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .kpi-value {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 30px;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.05;
+}
+[data-theme="editorial"] .kpi-icon {
+  border-radius: 2px;
+  width: 32px; height: 32px;
+}
+[data-theme="editorial"] .kpi-trend {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+/* Hero patrimonio / liquidez — bordes uniformes (sin acento lateral; sigue al
+   principio editorial de no decorar con border-left coloreado salvo .alert) */
+[data-theme="editorial"] .patrimonio-hero,
+[data-theme="editorial"] .liquidez-hero {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+}
+[data-theme="editorial"] .patrimonio-hero h2,
+[data-theme="editorial"] .liquidez-hero h2,
+[data-theme="editorial"] .patrimonio-hero .hero-value,
+[data-theme="editorial"] .liquidez-hero .hero-value {
+  font-family: var(--font-serif) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.025em !important;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Sidebar / chip accionables */
+[data-theme="editorial"] .accionables-row,
+[data-theme="editorial"] .chip-accionable {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+}
+
+/* TX feed (movimientos) */
+[data-theme="editorial"] .tx-feed-row {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+}
+[data-theme="editorial"] .tx-feed-row:hover {
+  background: var(--bg-card-elevated) !important;
+  border-color: var(--brand-primary) !important;
+  transform: none !important;
+}
+[data-theme="editorial"] .tx-feed-desc {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+[data-theme="editorial"] .tx-feed-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .tx-feed-amount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+[data-theme="editorial"] .tx-feed-date {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="editorial"] .tx-feed-avatar {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+/* Tabla de transacciones */
+[data-theme="editorial"] .tx-table,
+[data-theme="editorial"] .tx-table th,
+[data-theme="editorial"] .tx-table td {
+  border-color: var(--border-color);
+}
+[data-theme="editorial"] .tx-table th {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border-color);
+}
+[data-theme="editorial"] .tx-table td {
+  font-size: 12.5px;
+}
+[data-theme="editorial"] .tx-table td.amount,
+[data-theme="editorial"] .tx-table .tx-amount,
+[data-theme="editorial"] .tx-table .number {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Budget mini list */
+[data-theme="editorial"] .budget-mini-name {
+  font-size: 13px;
+  text-transform: capitalize;
+  color: var(--text-primary);
+}
+[data-theme="editorial"] .budget-mini-amounts,
+[data-theme="editorial"] .budget-mini-pct {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="editorial"] .budget-mini-bar {
+  background: rgba(255,255,255,.05);
+  border-radius: 0;
+  height: 4px;
+}
+[data-theme="editorial"] .budget-mini-bar-fill {
+  border-radius: 0;
+}
+[data-theme="editorial"] .budget-mini-row .icon-wrap {
+  border-radius: 2px;
+}
+
+/* Alerts list */
+[data-theme="editorial"] .alert {
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--brand-primary);
+  border-radius: 2px;
+  background: var(--bg-card);
+}
+[data-theme="editorial"] .alert--warn { border-left-color: var(--brand-warning); }
+[data-theme="editorial"] .alert--danger { border-left-color: var(--brand-danger); }
+[data-theme="editorial"] .alert--info { border-left-color: var(--brand-info); }
+[data-theme="editorial"] .alert-action {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Buttons */
+[data-theme="editorial"] .btn {
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+}
+[data-theme="editorial"] .btn-primary {
+  background: var(--brand-primary);
+  color: #0e1116;
+}
+[data-theme="editorial"] .btn-primary:hover {
+  background: var(--brand-primary-dark);
+}
+[data-theme="editorial"] .btn-outline {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+[data-theme="editorial"] .btn-outline:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+  background: transparent;
+}
+[data-theme="editorial"] .btn-ghost {
+  color: var(--text-secondary);
+}
+
+/* Filtros */
+[data-theme="editorial"] .filters-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+}
+[data-theme="editorial"] .filter-group label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .filter-group select,
+[data-theme="editorial"] .filter-group input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* Month picker */
+[data-theme="editorial"] .month-picker {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+}
+[data-theme="editorial"] .month-picker select {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Cards section (TCs) */
+[data-theme="editorial"] .tc-card,
+[data-theme="editorial"] .cards-grid .card {
+  border-radius: 2px;
+}
+[data-theme="editorial"] .tc-card-saldo,
+[data-theme="editorial"] .tc-saldo {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+/* Accounts grid */
+[data-theme="editorial"] .accounts-grid .card,
+[data-theme="editorial"] .account-card {
+  border-radius: 2px;
+}
+[data-theme="editorial"] .account-bank-logo {
+  border-radius: 2px;
+}
+[data-theme="editorial"] .account-saldo,
+[data-theme="editorial"] .account-balance {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compras planeadas */
+[data-theme="editorial"] .compra-card,
+[data-theme="editorial"] .compras-grid .card {
+  border-radius: 2px;
+}
+[data-theme="editorial"] .compra-nombre,
+[data-theme="editorial"] .fondo-nombre,
+[data-theme="editorial"] .meta-nombre {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+/* Plan financiero */
+[data-theme="editorial"] .quincena-card,
+[data-theme="editorial"] .plan-event {
+  border-radius: 2px;
+  border: 1px solid var(--border-color);
+}
+
+/* Section title */
+[data-theme="editorial"] #section-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Inputs y selects globales */
+[data-theme="editorial"] input[type="text"],
+[data-theme="editorial"] input[type="number"],
+[data-theme="editorial"] input[type="date"],
+[data-theme="editorial"] input[type="search"],
+[data-theme="editorial"] select,
+[data-theme="editorial"] textarea {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  color: var(--text-primary);
+}
+[data-theme="editorial"] input:focus,
+[data-theme="editorial"] select:focus,
+[data-theme="editorial"] textarea:focus {
+  border-color: var(--brand-primary);
+  outline: none;
+  box-shadow: var(--glow-primary);
+}
+
+/* Modal */
+[data-theme="editorial"] .modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  box-shadow: var(--sh-lg);
+}
+[data-theme="editorial"] .modal h2,
+[data-theme="editorial"] .modal h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+
+/* Numbers globales — donde sea que aparezcan saldos / cantidades */
+[data-theme="editorial"] .number,
+[data-theme="editorial"] .monto,
+[data-theme="editorial"] .saldo {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Charts — Chart.js usa canvas, no podemos restilar mucho desde CSS,
+   pero podemos asegurar que el container coincida con el tema. */
+[data-theme="editorial"] .chart-container {
+  background: transparent;
+}
+
+/* ============================================================
+   TIMELINE-RÍO — módulo nuevo para el overview
+   ============================================================ */
+
+.timeline-rio-card {
+  /* Se hereda del .card base; agregamos especificidades */
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.timeline-rio-card .card-header h3 small {
+  font-family: var(--font-family);
+  font-weight: 400;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  margin-left: 8px;
+  font-style: italic;
+}
+.timeline-rio-viz {
+  position: relative;
+  width: 100%;
+  background: var(--bg-secondary, var(--bg-card-elevated));
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.timeline-rio-viz svg {
+  display: block;
+  width: 100%;
+  height: 220px;
+}
+.timeline-rio-tooltip {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-tinted);
+  padding: 8px 12px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--text-primary);
+  min-width: 200px;
+  pointer-events: none;
+  z-index: 5;
+}
+.timeline-rio-tooltip-day {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.timeline-rio-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+.timeline-rio-tooltip-row.income { color: var(--brand-accent, #7bc88f); }
+.timeline-rio-tooltip-row.expense { color: var(--brand-danger, #e87a7a); }
+.timeline-rio-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  color: var(--text-secondary);
+  padding-top: 8px;
+}
+.timeline-rio-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.timeline-rio-legend-swatch {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+}
+.timeline-rio-legend-saldo {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.timeline-rio-legend-saldo .line {
+  width: 14px;
+  height: 2px;
+  background: var(--brand-primary, #d4a857);
+  display: inline-block;
+}
+
+/* ============================================================
+   EXTENSIONES PROYECTO — selectores específicos del dashboard
+   que el archivo base del diseñador no contempla (sesión §24).
+   Mantener al final del archivo para asegurar override.
+   ============================================================ */
+
+/* --- Privacy mode (§21) — AUDIT §24+§27: opacity 0.5 default, discreto pero visible --- */
+[data-theme="editorial"] .hide-btn {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 2px;
+  color: var(--text-secondary);
+  opacity: 0.5;
+  transition: opacity 150ms ease, color 150ms ease;
+  padding: 4px;
+}
+[data-theme="editorial"] .hide-btn:hover,
+[data-theme="editorial"] .hide-btn:focus-visible {
+  opacity: 1;
+  color: var(--brand-primary);
+  background: transparent !important;
+}
+[data-theme="editorial"] .hide-btn:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+[data-theme="editorial"] .hide-btn--corner {
+  background: transparent !important;
+}
+
+/* Account-card: hide-btn a la IZQUIERDA del logo de banco pero centrado
+   verticalmente con él. Logo: top:12px right:12px size:28x28 → centro Y = 26px.
+   Hide-btn ~22x22 → top: 15px para centrar. Right: 48px (12 + 28 + 8 gap). */
+[data-theme="editorial"] .account-card .hide-btn--corner {
+  top: 15px !important;
+  right: 48px !important;
+  left: auto !important;
+}
+
+/* ============================================================
+   AUDIT §24.17 — Sprint 11: Custom select editorial
+   Reemplaza la apariencia del <select> nativo + popover custom
+   estilizable (los <option> nativos no respetan font-family).
+   ============================================================ */
+
+/* Wrap que contiene <select> + <button.se-trigger> visible */
+.se-wrap {
+  position: relative;
+  display: block;
+}
+[data-theme="editorial"] .se-wrap > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Trigger fake (lo que el user ve y clickea) */
+.se-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-input, #21262e);
+  border: 1px solid var(--border-color, rgba(255,255,255,0.10));
+  border-radius: 2px;
+  color: var(--text-primary, #e9e5db);
+  font-family: var(--font-family, 'Public Sans', sans-serif);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+.se-trigger:hover:not(:disabled) {
+  border-color: var(--text-tertiary, #6e6e6e);
+}
+.se-trigger:focus-visible {
+  outline: none;
+  border-color: var(--brand-primary, #d4a857);
+  box-shadow: var(--glow-primary, 0 0 0 2px rgba(212,168,87,.35));
+}
+.se-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.se-trigger[aria-expanded="true"] {
+  border-color: var(--brand-primary, #d4a857);
+}
+.se-trigger-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.se-trigger-label--placeholder {
+  color: var(--text-tertiary, #6e6e6e);
+}
+.se-trigger-chev {
+  color: var(--text-tertiary, #6e6e6e);
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+.se-trigger[aria-expanded="true"] .se-trigger-chev {
+  transform: rotate(180deg);
+  color: var(--brand-primary, #d4a857);
+}
+
+/* Popover de opciones */
+.se-popover {
+  position: absolute;
+  z-index: 1100;
+  display: block;
+  opacity: 0;
+  transform: translateY(-4px);
+  background: var(--bg-card, #1a1e25);
+  border: 1px solid var(--border-color, rgba(255,255,255,0.10));
+  border-radius: 2px;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+  max-height: 320px;
+  overflow-y: auto;
+  transition: opacity 140ms ease, transform 140ms ease;
+  font-family: var(--font-family, 'Public Sans', sans-serif);
+  padding: 4px 0;
+}
+.se-popover--open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Opción individual */
+.se-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  background: transparent;
+  border: 0;
+  color: var(--text-primary, #e9e5db);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+.se-option:hover:not(.se-option--disabled) {
+  background: var(--bg-tint, rgba(212,168,87,.06));
+  color: var(--brand-primary, #d4a857);
+}
+.se-option--selected {
+  background: var(--bg-tint-strong, rgba(212,168,87,.14));
+  color: var(--brand-primary, #d4a857);
+  font-weight: 500;
+  box-shadow: inset 3px 0 0 var(--brand-primary, #d4a857);
+}
+.se-option--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.se-option-check {
+  width: 14px;
+  text-align: center;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 11px;
+  color: var(--brand-primary, #d4a857);
+  flex-shrink: 0;
+}
+.se-option-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.se-empty {
+  padding: 12px;
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--text-tertiary, #6e6e6e);
+}
+
+/* ============================================================
+   AUDIT §24.15 — Sprint 10: Pills tipo/cuenta con fondos editoriales
+   El CSS base usaba pastel claros (#fee2e2, #d1fae5, #dbeafe, #ede9fe,
+   amarillo BC, violeta Nu, naranja banco_c suaves) que rompían la armonía
+   oscura del tema. Reemplazar por tints sutiles del bg-card con color
+   semántico del texto.
+   ============================================================ */
+
+/* Tipos de transacción */
+[data-theme="editorial"] .tx-pill--tipo-gasto {
+  background: rgba(232, 122, 122, 0.14) !important;
+  color: var(--brand-danger) !important;
+  border: 1px solid rgba(232, 122, 122, 0.22);
+}
+[data-theme="editorial"] .tx-pill--tipo-ingreso {
+  background: rgba(123, 200, 143, 0.14) !important;
+  color: var(--brand-accent) !important;
+  border: 1px solid rgba(123, 200, 143, 0.22);
+}
+[data-theme="editorial"] .tx-pill--tipo-transferencia {
+  background: rgba(123, 168, 255, 0.14) !important;
+  color: var(--brand-info) !important;
+  border: 1px solid rgba(123, 168, 255, 0.22);
+}
+[data-theme="editorial"] .tx-pill--tipo-pago_tc {
+  background: rgba(230, 181, 78, 0.14) !important;
+  color: var(--brand-warning) !important;
+  border: 1px solid rgba(230, 181, 78, 0.22);
+}
+
+/* Cuentas — banco */
+[data-theme="editorial"] .tx-pill--banco-a {
+  background: rgba(253, 218, 36, 0.14) !important;
+  color: #f1d569 !important;
+  border: 1px solid rgba(253, 218, 36, 0.30);
+}
+[data-theme="editorial"] .tx-pill--banco-b {
+  background: rgba(130, 10, 209, 0.18) !important;
+  color: #c89af5 !important;
+  border: 1px solid rgba(130, 10, 209, 0.32);
+}
+[data-theme="editorial"] .tx-pill--banco-c {
+  background: rgba(255, 68, 31, 0.14) !important;
+  color: #ff8b6a !important;
+  border: 1px solid rgba(255, 68, 31, 0.28);
+}
+[data-theme="editorial"] .tx-pill--efectivo {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border-color);
+}
+[data-theme="editorial"] .tx-pill--virtual {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border-color);
+}
+
+/* Base del pill: radius 2px editorial, tipografía mono */
+[data-theme="editorial"] .tx-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  border-radius: 2px !important;
+  padding: 3px 8px;
+}
+
+/* Avatar circular dentro del pill de tipo — fondo del color semántico,
+   símbolo del color de la card oscuro (alto contraste invertido).
+   FIX §24.19: `currentColor` se evalúa después del `color: bg-card` override
+   y dejaba el círculo invisible. Colores explícitos por clase del pill. */
+[data-theme="editorial"] .tx-pill--tipo .tx-tipo-ico {
+  width: 18px !important;
+  height: 18px !important;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  border-radius: 999px;
+  flex-shrink: 0;
+  color: var(--bg-body) !important;
+}
+[data-theme="editorial"] .tx-pill--tipo-gasto .tx-tipo-ico {
+  background: var(--brand-danger) !important;
+}
+[data-theme="editorial"] .tx-pill--tipo-ingreso .tx-tipo-ico {
+  background: var(--brand-accent) !important;
+}
+[data-theme="editorial"] .tx-pill--tipo-transferencia .tx-tipo-ico {
+  background: var(--brand-info) !important;
+}
+[data-theme="editorial"] .tx-pill--tipo-pago_tc .tx-tipo-ico {
+  background: var(--brand-warning) !important;
+  font-size: 11px;
+}
+
+/* ============================================================
+   AUDIT §24.20 — Sprint 14: Modal de cuenta/TC con cards oscuras
+   El CSS base tiene `.cuenta-modal-kpi { background: white }` hardcoded
+   que rompe la armonía editorial cuando se abre el modal de una TC.
+   ============================================================ */
+[data-theme="editorial"] .cuenta-modal-kpi {
+  background: var(--bg-card-elevated) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+}
+[data-theme="editorial"] .cuenta-modal-kpi-label {
+  font-family: var(--font-mono);
+  font-size: 11px;            /* piso legibilidad (era 9.5px) */
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-tertiary) !important;
+}
+[data-theme="editorial"] .cuenta-modal-kpi strong {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--text-primary);
+}
+[data-theme="editorial"] .cuenta-modal-summary {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+}
+[data-theme="editorial"] .cuenta-modal-saldo-label {
+  font-family: var(--font-mono);
+  font-size: 11px;            /* piso legibilidad (era 9.5px) */
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .cuenta-modal-saldo-value {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-theme="editorial"] .cuenta-modal-mask {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .cuenta-modal-section-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* ============================================================
+   AUDIT §24.14 — Sprint 9: Date picker editorial contemporáneo
+   Reemplaza el calendario nativo del browser (antiguo, simple) por un
+   popover editorial con header serif + grid mono tabular + presets.
+   Se enciende via date-picker-editorial.js (vanilla JS, sin deps).
+   ============================================================ */
+
+/* Ocultar el indicador nativo de calendario en inputs date dentro del tema */
+[data-theme="editorial"] input[type="date"] {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+[data-theme="editorial"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+  opacity: 0.55;
+  cursor: pointer;
+}
+[data-theme="editorial"] input[type="date"]::-webkit-datetime-edit {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Popover del date-picker */
+.dp-editorial {
+  position: absolute;
+  z-index: 1000;
+  display: none;
+  background: var(--bg-card, #1a1e25);
+  border: 1px solid var(--border-color, rgba(255,255,255,0.10));
+  border-radius: 2px;
+  padding: 14px;
+  width: 280px;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+  font-family: var(--font-family, 'Public Sans', sans-serif);
+  color: var(--text-primary, #e9e5db);
+  user-select: none;
+  animation: dpEditorialIn 180ms cubic-bezier(.22,.61,.36,1);
+}
+.dp-editorial--open { display: block; }
+@keyframes dpEditorialIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Header: ← Mes de Año → */
+.dp-editorial-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.04));
+  margin-bottom: 10px;
+}
+.dp-editorial-month {
+  font-family: var(--font-serif, 'Newsreader', serif);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.005em;
+  color: var(--text-primary);
+  text-transform: lowercase;
+}
+.dp-editorial-month::first-letter { text-transform: uppercase; }
+.dp-editorial-nav {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  color: var(--text-secondary);
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.dp-editorial-nav:hover {
+  border-color: var(--brand-primary, #d4a857);
+  color: var(--brand-primary, #d4a857);
+}
+
+/* Encabezado de días de la semana */
+.dp-editorial-dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.dp-editorial-dow-cell {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: center;
+  color: var(--text-tertiary, #6e6e6e);
+  padding: 4px 0;
+}
+.dp-editorial-dow-cell--weekend {
+  color: var(--brand-primary, #d4a857);
+  opacity: 0.7;
+}
+
+/* Grid 7×6 de días */
+.dp-editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.dp-editorial-day {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--text-primary);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 0;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  line-height: 1;
+}
+.dp-editorial-day:hover:not(.dp-editorial-day--off):not(.dp-editorial-day--disabled) {
+  background: var(--bg-tint-strong, rgba(212,168,87,0.14));
+  color: var(--brand-primary, #d4a857);
+}
+.dp-editorial-day--off {
+  color: var(--text-tertiary, #6e6e6e);
+  opacity: 0.45;
+}
+.dp-editorial-day--weekend {
+  color: var(--brand-primary, #d4a857);
+}
+.dp-editorial-day--today {
+  border-color: var(--brand-primary, #d4a857);
+}
+.dp-editorial-day--selected {
+  background: var(--brand-primary, #d4a857);
+  color: var(--bg-body, #13161b);
+  border-color: var(--brand-primary, #d4a857);
+  font-weight: 700;
+}
+.dp-editorial-day--selected.dp-editorial-day--weekend {
+  color: var(--bg-body, #13161b);
+}
+.dp-editorial-day--disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* Chips de presets abajo */
+.dp-editorial-presets {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.04));
+}
+.dp-editorial-chip {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 4px;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+.dp-editorial-chip:hover {
+  border-color: var(--brand-primary, #d4a857);
+  color: var(--brand-primary, #d4a857);
+  background: var(--bg-tint, rgba(212,168,87,0.06));
+}
+
+/* ============================================================
+   AUDIT §24.13 — Sprint 8: Rediseño modal "Amortizar / Vincular compra"
+   Layout 3 pasos numerados, buscador con icono, lista grid editorial.
+   ============================================================ */
+
+[data-theme="editorial"] .linkcompra-modal {
+  max-width: 720px;
+  width: 92vw;
+}
+[data-theme="editorial"] .linkcompra-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Paso (cada bloque numerado) */
+[data-theme="editorial"] .linkcompra-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-theme="editorial"] .linkcompra-step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 6px;
+}
+[data-theme="editorial"] .linkcompra-step-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.20em;
+  color: var(--brand-primary);
+}
+[data-theme="editorial"] .linkcompra-step-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-primary);
+  flex: 1;
+}
+[data-theme="editorial"] .linkcompra-step-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* Inputs editoriales */
+[data-theme="editorial"] .linkcompra-input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 13.5px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+[data-theme="editorial"] .linkcompra-input:focus {
+  border-color: var(--brand-primary);
+}
+
+/* Buscador con icono */
+[data-theme="editorial"] .linkcompra-search {
+  position: relative;
+}
+[data-theme="editorial"] .linkcompra-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+[data-theme="editorial"] .linkcompra-input--search {
+  padding-left: 34px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+/* Lista de movimientos */
+[data-theme="editorial"] .linkcompra-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--bg-card);
+}
+[data-theme="editorial"] .linkcompra-empty {
+  padding: 20px 16px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+/* Cada fila de movimiento (grid: radio | desc/fecha | cuenta | monto) */
+[data-theme="editorial"] .linkcompra-row {
+  display: grid;
+  grid-template-columns: 18px 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+[data-theme="editorial"] .linkcompra-row:first-child {
+  border-top: 0;
+}
+[data-theme="editorial"] .linkcompra-row:hover {
+  background: var(--bg-hover);
+}
+[data-theme="editorial"] .linkcompra-row--selected {
+  background: var(--bg-tint-strong);
+  box-shadow: inset 3px 0 0 var(--brand-primary);
+}
+[data-theme="editorial"] .linkcompra-row-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-theme="editorial"] .linkcompra-row-radio-visual {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 999px;
+  display: inline-block;
+  position: relative;
+  transition: border-color 120ms ease;
+}
+[data-theme="editorial"] .linkcompra-row:hover .linkcompra-row-radio-visual {
+  border-color: var(--text-secondary);
+}
+[data-theme="editorial"] .linkcompra-row--selected .linkcompra-row-radio-visual {
+  border-color: var(--brand-primary);
+}
+[data-theme="editorial"] .linkcompra-row--selected .linkcompra-row-radio-visual::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--brand-primary);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+[data-theme="editorial"] .linkcompra-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+[data-theme="editorial"] .linkcompra-row-desc {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme="editorial"] .linkcompra-row-date {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .linkcompra-row-acc {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+[data-theme="editorial"] .linkcompra-row-amount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  text-align: right;
+  min-width: 80px;
+}
+
+/* Paso 3 — Monto a amortizar con currency-prefix */
+[data-theme="editorial"] .linkcompra-amount {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+[data-theme="editorial"] .linkcompra-amount-currency {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-color);
+  border-right: 0;
+  border-radius: 2px 0 0 2px;
+}
+[data-theme="editorial"] .linkcompra-input--amount {
+  flex: 1;
+  border-radius: 0 2px 2px 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+/* Acciones del modal alineadas a la derecha con separación */
+[data-theme="editorial"] .linkcompra-form .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Sub-elementos dentro de TC cards: editorial = radii pequeños (2px).
+   El CSS base usa 6-8px en pills/items/iconos. */
+[data-theme="editorial"] .tc-card-next-item,
+[data-theme="editorial"] .tc-card-next-icon,
+[data-theme="editorial"] .tc-card-plan,
+[data-theme="editorial"] .tc-card-plan-faltante,
+[data-theme="editorial"] .tc-card-cal-btn {
+  border-radius: 2px !important;
+}
+
+/* Utilización de tus tarjetas: el row tiene border-left violeta hardcoded.
+   Editorial = sin acentos laterales (excepto .alert). */
+[data-theme="editorial"] .tc-util-row {
+  border-left: 1px solid var(--border-color) !important;
+}
+
+/* TC cards: el fondo es gradient marca (violeta/naranja/rojo intenso).
+   El text-tertiary (#6e6e6e) con opacity .3 quedaba invisible. Aplicar color
+   blanco + bg sutil semi-transparente para que se vea sobre cualquier matiz. */
+[data-theme="editorial"] .tc-card .hide-btn,
+[data-theme="editorial"] .tc-card .hide-btn--corner {
+  color: rgba(255, 255, 255, 0.95) !important;
+  background: rgba(0, 0, 0, 0.22) !important;
+  opacity: 0.7 !important;
+  border-radius: 2px;
+}
+[data-theme="editorial"] .tc-card .hide-btn:hover,
+[data-theme="editorial"] .tc-card .hide-btn--corner:hover {
+  background: rgba(0, 0, 0, 0.40) !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+}
+[data-theme="editorial"] .card--hidden .kpi-value::after,
+[data-theme="editorial"] .card--hidden .liquidez-hero-value::after,
+[data-theme="editorial"] .card--hidden .patrimonio-hero-value::after {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* --- Compra badges (§23 amortizaciones) --- */
+[data-theme="editorial"] .compra-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  font-weight: 500;
+}
+[data-theme="editorial"] .compra-badge--externa {
+  background: rgba(169, 107, 208, 0.14);
+  color: #c08fd8;
+  border: 1px solid rgba(169, 107, 208, 0.22);
+}
+[data-theme="editorial"] .compra-badge--amortizando {
+  background: rgba(232, 122, 62, 0.14);
+  color: #e8a060;
+  border: 1px solid rgba(232, 122, 62, 0.22);
+}
+[data-theme="editorial"] .compra-card {
+  border-radius: 2px !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+}
+[data-theme="editorial"] .compra-card:hover {
+  border-color: var(--brand-primary) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+/* Sesión §24 audit: estado se comunica via badge superior (.compra-badge--externa/--amortizando),
+   no via border-left (principio editorial: solo .alert lleva border-left coloreado). */
+
+/* --- Calendario del Plan --- */
+[data-theme="editorial"] .cal-grid {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  box-shadow: none;
+}
+[data-theme="editorial"] .cal-dot {
+  font-family: var(--font-mono);
+}
+[data-theme="editorial"] .cal-leyenda {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+[data-theme="editorial"] .cal-leyenda-item {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+[data-theme="editorial"] .cal-resumen {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  background: var(--bg-card);
+}
+
+/* --- Obligaciones / quincena --- */
+[data-theme="editorial"] .obligacion-row,
+[data-theme="editorial"] .obligaciones-list {
+  border-radius: 2px;
+}
+/* Las quincena-cards traen inline-style `background:<color>` por estado (verde
+   intenso, rojo, dorado). Editorial las fuerza al fondo de card neutral y deja
+   solo el border-left coloreado (inline) como señal de estado, adelgazado. */
+[data-theme="editorial"] .quincena-card {
+  border-radius: 2px !important;
+  border: 1px solid var(--border-color) !important;
+  border-left-width: 3px !important;
+  background: var(--bg-card) !important;
+  box-shadow: none !important;
+}
+[data-theme="editorial"] .quincena-card--click:hover {
+  border-color: var(--brand-primary) !important;
+  border-left-color: var(--brand-primary) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+[data-theme="editorial"] .quincena-fechas,
+[data-theme="editorial"] .quincena-status {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .quincena-status {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+[data-theme="editorial"] .quincena-hero-value {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-theme="editorial"] .quincena-hero-tag {
+  font-family: var(--font-mono);
+}
+[data-theme="editorial"] .quincena-breakdown > div {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+[data-theme="editorial"] .quincena-liq strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="editorial"] .quincena-top-inline {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .quincena-top-label {
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+[data-theme="editorial"] .quincena-cta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-primary);
+}
+[data-theme="editorial"] .quincena-atrasadas-badge,
+[data-theme="editorial"] .quincena-faltante-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  background: rgba(232, 122, 122, 0.14);
+  color: var(--brand-danger);
+  border: 1px solid rgba(232, 122, 122, 0.30);
+  padding: 4px 8px;
+}
+[data-theme="editorial"] .quincena-faltante-badge {
+  background: rgba(230, 181, 78, 0.14);
+  color: var(--brand-warning);
+  border-color: rgba(230, 181, 78, 0.30);
+}
+[data-theme="editorial"] .quincena-mini-row {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+[data-theme="editorial"] .quincena-mini-more {
+  font-style: italic;
+  color: var(--text-tertiary);
+}
+
+/* --- Plan KPI grid --- */
+[data-theme="editorial"] .plan-kpi-card {
+  border-radius: 2px !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+}
+[data-theme="editorial"] .plan-kpi-label {
+  font-family: var(--font-mono);
+  font-size: 11px;            /* piso legibilidad (era 9.5px) */
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .plan-kpi-value {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-theme="editorial"] .plan-kpi-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+/* --- Calendario: celdas (override background: white hardcoded) --- */
+[data-theme="editorial"] .cal-cell {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+}
+[data-theme="editorial"] .cal-cell:hover:not(.cal-off) {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: var(--brand-primary) !important;
+}
+[data-theme="editorial"] .cal-cell.cal-off {
+  background: var(--bg-muted) !important;
+  opacity: 0.45;
+}
+[data-theme="editorial"] .cal-cell.cal-off .cal-daynum {
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .cal-cell.cal-weekend {
+  background: var(--bg-card-elevated) !important;
+}
+/* AUDIT §24: cal-pesado sin gradient — la pesadez se comunica via cal-dot
+   y el monto en daynum, no via fondo. Editorial puro = celdas uniformes. */
+[data-theme="editorial"] .cal-cell.cal-pesado {
+  background: var(--bg-card) !important;
+}
+[data-theme="editorial"] .cal-cell.cal-pesado.cal-weekend {
+  background: var(--bg-card-elevated) !important;
+}
+[data-theme="editorial"] .cal-cell.cal-today {
+  border: 1px solid var(--brand-primary) !important;
+  background: var(--bg-card-elevated) !important;
+  box-shadow: none !important;
+}
+[data-theme="editorial"] .cal-cell.cal-today.cal-pesado {
+  background: linear-gradient(180deg, var(--bg-card-elevated) 0%, rgba(230, 181, 78, 0.10) 100%) !important;
+}
+[data-theme="editorial"] .cal-daynum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+[data-theme="editorial"] .cal-cell.cal-weekend .cal-daynum {
+  color: var(--brand-primary);
+}
+[data-theme="editorial"] .cal-cell.cal-today .cal-daynum {
+  color: var(--bg-body);
+  background: var(--brand-primary);
+  border-radius: 2px;
+  font-weight: 600;
+}
+[data-theme="editorial"] .cal-cell.cal-has-events::before {
+  color: rgba(212, 168, 87, 0.30);
+}
+[data-theme="editorial"] .cal-cell.cal-has-ingreso::before {
+  color: rgba(123, 200, 143, 0.40);
+}
+[data-theme="editorial"] .cal-header h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+/* --- Obligaciones card --- */
+[data-theme="editorial"] .obl-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+}
+[data-theme="editorial"] .obl-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: var(--brand-primary) !important;
+}
+[data-theme="editorial"] .obl-card-tipo {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+[data-theme="editorial"] .obl-card-fecha,
+[data-theme="editorial"] .obl-card-monto {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="editorial"] .obl-card-desc {
+  font-family: var(--font-family);
+}
+
+/* --- Plan events --- */
+[data-theme="editorial"] .plan-evt-monto {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="editorial"] .plan-evt--buffer {
+  background: rgba(212, 168, 87, 0.04);
+}
+
+/* --- Modal large + backdrop --- */
+[data-theme="editorial"] .modal-lg {
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  background: var(--bg-card);
+}
+[data-theme="editorial"] .modal-backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* --- Accionable chips (nombre real .accionable-chip, NO .chip-accionable) --- */
+[data-theme="editorial"] .accionable-chip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+  text-transform: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+[data-theme="editorial"] .accionable-chip:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+[data-theme="editorial"] .accionable-chip--info {
+  border-color: rgba(123, 168, 255, 0.35);
+  background: rgba(123, 168, 255, 0.10);
+  color: var(--brand-info);
+}
+[data-theme="editorial"] .accionable-chip--warn {
+  border-color: rgba(230, 181, 78, 0.35);
+  background: rgba(230, 181, 78, 0.10);
+  color: var(--brand-warning);
+}
+[data-theme="editorial"] .accionable-chip--urgent,
+[data-theme="editorial"] .accionable-chip--danger {
+  border-color: rgba(232, 122, 122, 0.35);
+  background: rgba(232, 122, 122, 0.10);
+  color: var(--brand-danger);
+  font-weight: 500;
+}
+
+/* --- Cat tag emoji (tabla de transacciones, §21) --- */
+[data-theme="editorial"] .cat-tag-emoji {
+  font-size: 13px;
+  line-height: 1;
+  filter: none;
+}
+
+/* --- Logos de banco (mantener marca, ajustar radius §21) --- */
+[data-theme="editorial"] .account-bank-logo {
+  border-radius: 2px;
+  box-shadow: none;
+}
+[data-theme="editorial"] .account-bank-logo--banco-a { background: #fdda24; color: #000; }
+[data-theme="editorial"] .account-bank-logo--banco-b      { background: #820ad1; color: #fff; }
+[data-theme="editorial"] .account-bank-logo--banco-c       { background: #ff441f; color: #fff; }
+[data-theme="editorial"] .account-bank-logo--virtual {
+  background: var(--bg-card-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+/* --- TC cards (extender el editorial base) ---
+   Sin border-left dorado: el gradient de marca (violeta/naranja/rojo) ya
+   identifica la TC y el dorado sobre fondo gradient se ve como "amarillo"
+   fuera de contexto. Audit §24. */
+[data-theme="editorial"] .tc-card {
+  border-radius: 2px !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+}
+/* Auditoría #3: el morado claro de banco_b (#8b5cf6) dejaba el texto blanco en
+   ~4.2:1 en la esquina superior (falla AA). Se profundiza SOLO el stop claro
+   del gradient en el tema editorial (sigue siendo morado banco_b inconfundible)
+   → blanco@.82 = 4.83:1, blanco sólido = 6.35:1. Identidad intacta. */
+[data-theme="editorial"] .tc-card.tc-banco-b { --tc-color: #7340c9; }
+[data-theme="editorial"] .tc-card-name {
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+/* Mask con últimos 4 dígitos: mover debajo del hide-btn (esquina superior
+   derecha) en vez de competir por la misma fila. Audit §24.16. */
+[data-theme="editorial"] .tc-card-mask {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  position: absolute;
+  top: 38px;
+  right: 12px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: rgba(255,255,255,.9);   /* era opacity .8 → poco contraste sobre el morado */
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+[data-theme="editorial"] .tc-card-header {
+  justify-content: flex-start;
+}
+[data-theme="editorial"] .tc-card-debt {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-theme="editorial"] .tc-card-debt-label,
+[data-theme="editorial"] .tc-card-meta .label {
+  font-family: var(--font-mono);
+  font-size: 11px;            /* piso legibilidad (era 9.5px) */
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  /* Sobre el gradient morado, el muted (#9a958c) es invisible. Eyebrow
+     legible: blanco a 82% + sombra sutil → AA ≥4.5:1 en todo el gradient. */
+  color: rgba(255,255,255,.82);
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+[data-theme="editorial"] .tc-card-meta .value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+[data-theme="editorial"] .tc-card-bar {
+  border-radius: 0;
+  background: rgba(255,255,255,.10);
+  height: 4px;
+}
+[data-theme="editorial"] .tc-card-bar-fill {
+  border-radius: 0;
+}
+
+/* --- Patrimonio + Liquidez hero (extender editorial base) --- */
+[data-theme="editorial"] .patrimonio-hero-value {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-theme="editorial"] .patrimonio-hero-trend {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+}
+[data-theme="editorial"] .patrimonio-hero-delta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="editorial"] .liquidez-hero-pill {
+  border-radius: 2px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card-elevated);
+}
+[data-theme="editorial"] .liquidez-hero-pill-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .liquidez-hero-pill strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Fondos / metas / compras conciliación cards ---
+   El CSS base les agrega un ::before con linear-gradient dorado-verde de 3px
+   arriba como acento. Editorial puro no usa acentos decorativos sin función;
+   anular para mantener bordes uniformes. */
+[data-theme="editorial"] .fondos-resumen-card,
+[data-theme="editorial"] .metas-resumen-card,
+[data-theme="editorial"] .compras-conciliacion-card {
+  border-radius: 2px;
+}
+/* Audit §24.13: el CSS base aplica `.card::before` con linear-gradient
+   dorado-verde 3px en la mayoría de las cards (no solo resumen-card sino
+   también card--charts, card--alerts, timeline-rio-card, card genérico).
+   Override universal para el tema editorial. */
+[data-theme="editorial"] .card::before,
+[data-theme="editorial"] .fondos-resumen-card::before,
+[data-theme="editorial"] .metas-resumen-card::before,
+[data-theme="editorial"] .compras-conciliacion-card::before,
+[data-theme="editorial"] .metas-toolbar-card::before,
+[data-theme="editorial"] .fondos-toolbar-card::before,
+[data-theme="editorial"] .compras-toolbar::before,
+[data-theme="editorial"] [class*="resumen-card"]::before,
+[data-theme="editorial"] [class*="toolbar-card"]::before,
+[data-theme="editorial"] .liquidez-hero::before,
+[data-theme="editorial"] .patrimonio-hero::before {
+  display: none !important;
+}
+
+/* Liquidez-hero + Patrimonio-hero shadows: editorial es sin elevación */
+[data-theme="editorial"] .liquidez-hero,
+[data-theme="editorial"] .patrimonio-hero {
+  box-shadow: none !important;
+}
+
+/* Empty state: tarjeta blanca hardcoded en styles base, override editorial */
+[data-theme="editorial"] .metas-empty,
+[data-theme="editorial"] .fondos-empty,
+[data-theme="editorial"] .compras-empty,
+[data-theme="editorial"] [class*="-empty"] {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+  color: var(--text-secondary) !important;
+}
+[data-theme="editorial"] .metas-empty-ico,
+[data-theme="editorial"] [class*="-empty-ico"] {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+/* Metas resumen-item: tiene gradient violeta hardcoded en styles.css que rompe
+   la paleta editorial. Forzar fondo neutral + radius editorial. */
+[data-theme="editorial"] .metas-resumen-item {
+  background: var(--bg-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+}
+[data-theme="editorial"] .metas-resumen-item .metas-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .metas-resumen-item .metas-value {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-theme="editorial"] .metas-resumen-item .metas-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+/* Equivalente para Fondos y Compras (consistencia tipográfica) */
+[data-theme="editorial"] .fondos-resumen-item .fondos-label,
+[data-theme="editorial"] .compras-conciliacion-item .compras-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .fondos-resumen-item .fondos-value,
+[data-theme="editorial"] .compras-conciliacion-item .compras-value {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-theme="editorial"] .fondos-resumen-item .fondos-hint,
+[data-theme="editorial"] .compras-conciliacion-item .compras-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+/* --- Tx footer (totales en Transacciones, §21) --- */
+[data-theme="editorial"] .tx-footer-summary {
+  border-radius: 2px;
+  border: 1px solid var(--border-color);
+}
+[data-theme="editorial"] .tx-footer-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .tx-footer-item strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- User popover (sidebar footer) --- */
+[data-theme="editorial"] .user-popover {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  box-shadow: var(--sh-lg);
+}
+[data-theme="editorial"] .user-popover-item {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+}
+[data-theme="editorial"] .user-popover-item:hover {
+  background: var(--bg-tint-strong);
+}
+[data-theme="editorial"] .user-popover-info-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .user-popover-info-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Btn sync + last-update (sidebar footer) --- */
+[data-theme="editorial"] .btn-sync {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+}
+[data-theme="editorial"] .btn-sync:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+  background: transparent;
+}
+[data-theme="editorial"] .last-update {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+/* --- Nav item: ocultar pseudo del CSS base (editorial usa su propio border-left) --- */
+[data-theme="editorial"] .sidebar .nav-item::before {
+  display: none;
+}
+
+/* --- Topbar wave + divider --- */
+[data-theme="editorial"] .wave {
+  animation: none;
+}
+[data-theme="editorial"] .topbar-subtitle .subtitle-divider {
+  font-family: var(--font-mono);
+  color: var(--text-tertiary);
+}
+
+/* --- Loading overlay --- */
+[data-theme="editorial"] .loading-overlay {
+  background: var(--bg-body);
+}
+[data-theme="editorial"] .loader-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+[data-theme="editorial"] .loader-ring {
+  border-color: var(--border-color);
+  border-top-color: var(--brand-primary);
+}
+
+/* --- Grid layouts: bordes hairline en separadores (consistencia) --- */
+[data-theme="editorial"] .grid {
+  gap: var(--sp-4);
+}
+[data-theme="editorial"] .filters-bar {
+  border-radius: 2px;
+}
+
+/* --- Compras conciliación rows --- */
+[data-theme="editorial"] .compras-conciliacion-item {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="editorial"] .fondos-resumen-item {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Sidebar overlay (mobile drawer) --- */
+[data-theme="editorial"] .sidebar-overlay {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* --- Status dot del user-card --- */
+[data-theme="editorial"] .status-dot {
+  background: var(--brand-accent);
+}
+
+/* ============================================================
+   AUDIT §24 — Sprint 2: glifos mono Unicode en iconografía
+   ============================================================ */
+
+/* KPI icons (Resumen): glifo Unicode dentro de tint cuadrado.
+   Reemplaza SVGs colorful que rompían el lenguaje editorial. */
+[data-theme="editorial"] .kpi-icon {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Alert icons (Sugerencias y Alertas): glifo mono dentro de circle de
+   severidad. La severidad la inyecta el render via .alert--{warn|danger|info|good}. */
+[data-theme="editorial"] .alert-icon {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+[data-theme="editorial"] .alert--warn .alert-icon {
+  background: rgba(230, 181, 78, 0.16);
+  color: var(--brand-warning);
+}
+[data-theme="editorial"] .alert--danger .alert-icon {
+  background: rgba(232, 122, 122, 0.16);
+  color: var(--brand-danger);
+}
+[data-theme="editorial"] .alert--info .alert-icon {
+  background: rgba(123, 168, 255, 0.16);
+  color: var(--brand-info);
+}
+[data-theme="editorial"] .alert--good .alert-icon {
+  background: rgba(123, 200, 143, 0.16);
+  color: var(--brand-accent);
+}
+
+/* Accionable chips: glifo mono pequeño en el ícono lateral */
+[data-theme="editorial"] .accionable-icon {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* tx-feed-avatar: glifo mono `−`/`↑`/`⇄` dentro de cuadro 32x32 con tint */
+[data-theme="editorial"] .tx-feed-avatar {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  border-radius: 2px;
+}
+
+/* Logo del sidebar: $ serif plano */
+[data-theme="editorial"] .logo-icon {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Badge "Revisado" tx — usa glifo mono check */
+[data-theme="editorial"] .tx-rev-badge {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--brand-accent);
+}
+
+/* AUDIT §24 — Sprint 4: pulido final */
+
+/* Presupuestos mini (mid row Resumen): icon-wrap como swatch tipográfico
+   sutil en vez de emoji colorful gigante */
+[data-theme="editorial"] .budget-mini-row .icon-wrap {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  line-height: 1;
+}
+
+/* Patrimonio hero: separar trend del saldo (sesión §24 audit) */
+[data-theme="editorial"] .patrimonio-hero .kpi-trend,
+[data-theme="editorial"] .patrimonio-hero-trend {
+  margin-top: 6px;
+}
+
+/* Compra badges con border-left ya quitado — refuerzo visual del badge superior */
+[data-theme="editorial"] .compra-card--amortizacion_tc .compra-badge--amortizando,
+[data-theme="editorial"] .compra-card--wishlist_externa .compra-badge--externa {
+  font-weight: 600;
+  letter-spacing: 0.10em;
+}
+
+/* Topbar subtitle: sin emoji + tono editorial cuando carece de wave */
+[data-theme="editorial"] .topbar-subtitle {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+/* =============================================================================
+   MOBILE HEADER FIX (sesión 2026-05-28 §25)
+   ============================================================================
+   Issue: en 375px el topbar tenía 5 elementos (menu-toggle + title + month-picker
+   + filter-btn + add-btn) compitiendo por el ancho. El title "Resumen Financiero"
+   wrappeaba en 2 líneas y el month-picker se SUPERPONÍA a la segunda línea.
+
+   Fix: en mobile, stack en 2 filas:
+     Row 1: [menu-toggle] [title]                                (con subtítulo oculto)
+     Row 2: [month-picker fill] [filter-btn] [add-btn]          (full width, distribuido)
+
+   Reducimos también font-size del h1 mobile + ocultamos subtítulo (poco aporte,
+   mucho ruido vertical) para minimizar la altura del header.
+   ============================================================================= */
+@media (max-width: 720px) {
+  [data-theme="editorial"] .topbar {
+    flex-wrap: wrap !important;
+    row-gap: 10px;
+    padding: var(--sp-4) var(--sp-4) 12px !important;
+  }
+  [data-theme="editorial"] .topbar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  [data-theme="editorial"] .topbar-title h1 {
+    font-size: 22px !important;
+    line-height: 1.15 !important;
+    /* Single line + ellipsis si el nombre de sección es largo */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Ocultar subtítulo en mobile: poco aporte, mucha altura. El contexto se ve
+     en el contenido de la sección. */
+  [data-theme="editorial"] .topbar-subtitle {
+    display: none !important;
+  }
+  /* Actions van a la siguiente fila, full width, distribuidas */
+  [data-theme="editorial"] .topbar-actions {
+    flex: 1 1 100%;
+    justify-content: stretch;
+    gap: 8px;
+  }
+  /* Month picker toma el espacio que sobre */
+  [data-theme="editorial"] .topbar-actions .month-picker {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  [data-theme="editorial"] .topbar-actions .month-picker select {
+    flex: 1;
+    min-width: 0;
+  }
+  /* Botones quedan compactos a la derecha */
+  [data-theme="editorial"] .topbar-actions .btn {
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}
+
+/* =============================================================================
+   CAL-STAT cards (Plan financiero) — override fondo blanco hardcoded
+   ============================================================================
+   styles.css:3256 setea `.cal-stat { background: white }` sin override editorial.
+   En dark, las 3 cards (Ingresos esperados / Obligaciones / Neto del mes) salían
+   blancas, rompiendo el tema. Override aquí.
+   ============================================================================= */
+[data-theme="editorial"] .cal-stat {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+[data-theme="editorial"] .cal-stat:hover {
+  transform: none;
+  box-shadow: none !important;
+  background: var(--bg-card-hover, var(--bg-card)) !important;
+}
+/* Iconos: tono editorial sutil (no colorful) — el color va en el ::before */
+[data-theme="editorial"] .cal-stat-ico {
+  border-radius: 4px;
+  background: var(--bg-elevated, rgba(255, 255, 255, 0.04)) !important;
+  font-size: 18px;
+  width: 36px;
+  height: 36px;
+}
+/* Valor: tipografía serif consistente con los KPIs editorial */
+[data-theme="editorial"] .cal-stat-valor {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--text-primary) !important;
+}
+/* Color del valor: derive del ::before del card, pero más sutil que el hardcoded
+   #059669 / #dc2626 (que se ven feos sobre dark). */
+[data-theme="editorial"] .cal-stat--ingreso .cal-stat-valor { color: #34d399 !important; }
+[data-theme="editorial"] .cal-stat--gasto .cal-stat-valor    { color: #f87171 !important; }
+[data-theme="editorial"] .cal-stat--positivo .cal-stat-valor { color: #a78bfa !important; }
+[data-theme="editorial"] .cal-stat--negativo .cal-stat-valor { color: #fb923c !important; }
+/* Label: estilo editorial (uppercase mono) */
+[data-theme="editorial"] .cal-stat-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* =============================================================================
+   LIQUIDEZ HERO — fix overlap badge "N cuentas activas" con hide-btn (eye)
+   ============================================================================
+   El eye está en position absolute top:8 right:8. La badge "4 cuentas activas"
+   está dentro de .liquidez-hero__top con justify-content: space-between, así
+   que termina pegada a la derecha y debajo del eye. Reservamos espacio.
+   ============================================================================= */
+.liquidez-hero__top {
+  padding-right: 36px; /* reserva ancho para el eye absoluto (28x28 + margen) */
+}
+/* En pantallas muy chicas el badge se queda sin espacio para respirar.
+   Reducimos su size en mobile y permitimos que truncate si es largo. */
+@media (max-width: 480px) {
+  .liquidez-hero__badge {
+    font-size: 10.5px;
+    padding: 4px 8px;
+    white-space: nowrap;
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ============================================================
+   Auditoría #1 — Áreas táctiles ≥44px (mobile-first)
+   ------------------------------------------------------------
+   Los controles de icono (ojo de privacidad, ver/editar/borrar de
+   fila, × de alertas, select) tenían 22–38px → bajo el mínimo de
+   44px de Apple/WCAG. Aquí se agranda SOLO el hit-area (min-width/
+   height + flex centrado); el glifo visible NO cambia de tamaño.
+   Aplica en móvil (≤640px) para no inflar la densidad en desktop.
+   ============================================================ */
+@media (max-width: 640px) {
+  /* Ojo de privacidad (hide-btn): glifo ~14px, hit-area 44px */
+  [data-theme="editorial"] .hide-btn,
+  [data-theme="editorial"] .hide-btn--corner,
+  [data-theme="editorial"] .tc-card .hide-btn,
+  [data-theme="editorial"] .tc-card .hide-btn--corner {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* Acciones de fila de transacción: ver / editar / borrar */
+  [data-theme="editorial"] .row-edit,
+  [data-theme="editorial"] .row-rev,
+  [data-theme="editorial"] .row-del {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  /* × de descartar alerta: glifo grande, hit-area 44px */
+  [data-theme="editorial"] .alert-dismiss {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Select editorial (periodo, etc.): subir alto cómodo a 44px */
+  [data-theme="editorial"] .se-trigger {
+    min-height: 44px;
+  }
+
+  /* Audit #5 — Con los 5 KPIs secundarios en grilla 2×2 (móvil), el valor serif
+     de 30px era min-content y forzaba columnas más anchas que el viewport (el
+     número se salía/recortaba). Lo bajamos a 22px y permitimos que la card
+     encoja (min-width:0 + overflow-wrap) para que los 4 nombres y montos quepan
+     limpios en 2 columnas. La Liquidez (hero) NO usa .kpi-value → intacta. */
+  [data-theme="editorial"] .kpi-value { font-size: 19px; white-space: nowrap; }
+  /* Patrimonio Neto ocupa la fila completa (span 2) → cabe un valor más grande. */
+  [data-theme="editorial"] .kpi--patrimonio .kpi-value { font-size: 22px; }
+  [data-theme="editorial"] .kpi-card { min-width: 0; }
+  [data-theme="editorial"] .kpi-meta { min-width: 0; }
+  [data-theme="editorial"] .kpi-label,
+  [data-theme="editorial"] .kpi-trend { overflow-wrap: anywhere; }
+}
