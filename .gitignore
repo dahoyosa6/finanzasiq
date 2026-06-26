@@ -1,0 +1,64 @@
+# ============================================================================
+# FinanzasIQ — repo público (portafolio). .gitignore endurecido.
+# Objetivo: que NUNCA entre al repo ningún secreto, dato personal ni archivo
+# generado con datos reales.
+# ============================================================================
+
+# ----- Secretos y configuración local (NUNCA subir) -----
+# dev-config.js contiene la URL del Web App + el secret en local
+dev-config.js
+.env
+.env.*
+# sí versionamos la plantilla vacía:
+!.env.example
+*.key
+*.pem
+secrets.*
+**/credentials*.json
+**/service-account*.json
+
+# ----- Datos personales / financieros (NUNCA subir) -----
+*.csv
+datos/
+outputs/
+*.bak_*
+*.backup_pre_*
+
+# ----- Workflows n8n (contienen tokens de bot y URLs con secret) -----
+DAVID*.json
+*listener*.json
+*resumen_diario*.json
+
+# ----- Bitácoras / docs internas con datos operacionales -----
+SETUP_*.md
+MIGRACION_*.md
+WORKFLOW_*.md
+DISENO_*.md
+PROMPT_*.md
+PRODUCTION_*.md
+MEMORY.md
+
+# ----- Herramientas de IA / settings locales -----
+.claude/
+CLAUDE.md
+
+# ----- Carpetas locales de trabajo (no se publican) -----
+dev/
+obsoleto/
+
+# ----- Node / build -----
+node_modules/
+.wrangler/
+functions/.wrangler/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+dist/
+build/
+
+# ----- Sistema / editores -----
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/

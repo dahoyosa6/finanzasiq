@@ -1,0 +1,10 @@
+{
+  "name": "finanzasiq-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dashboard personal de finanzas — frontend estático + Cloudflare Pages Functions",
+  "scripts": {
+    "dev": "echo 'Use iniciar_dashboard.command para dev local (python http server). Para probar Pages Functions: npx wrangler pages dev .'",
+    "deploy": "echo 'Deploy automático vía git push (CF Pages CI).'"
+  }
+}
