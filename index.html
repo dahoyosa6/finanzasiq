@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="editorial">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#13161b">
+  <title>FinanzasIQ — Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+  <link rel="apple-touch-icon" href="favicon.svg?v=1">
+  <meta name="description" content="Dashboard financiero personal — David">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+          integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt"
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer"></script>
+  <link rel="stylesheet" href="styles.css?v=49">
+  <link rel="stylesheet" href="styles-editorial.css?v=18">
+</head>
+<body>
+
+<!-- ============================ LOADING ============================ -->
+<div id="loading-overlay" class="loading-overlay">
+  <div class="loader-container">
+    <div class="loader-ring"></div>
+    <p class="loader-text">Cargando datos financieros…</p>
+  </div>
+</div>
+
+<!-- ============================ APP SHELL ============================ -->
+<div id="app" class="app" style="opacity:0">
+
+  <!-- Bug #12 (audit qa-tester 2026-05-23): el overlay del drawer mobile era un
+       pseudo-elemento `.app.menu-open::after` y los pseudos NO reciben eventos
+       JS, así que tap en el overlay NO cerraba el drawer (solo el botón X o
+       elegir un nav-item). Reemplazo por un <div> real con handler. -->
+  <div class="sidebar-overlay" id="sidebar-overlay" hidden aria-hidden="true"></div>
+
+  <!-- ====================== SIDEBAR ====================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">$</div>
+        <span class="logo-text">Finanzas</span>
+      </div>
+      <button class="sidebar-close" id="sidebar-close" aria-label="Cerrar menú">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span>Resumen</span>
+      </a>
+      <a href="#" class="nav-item" data-section="transactions">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 2v6h6M16 13H8M16 17H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Transacciones</span>
+      </a>
+      <a href="#" class="nav-item" data-section="accounts">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v6M3 7l9 4 9-4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span>Cuentas</span>
+      </a>
+      <a href="#" class="nav-item" data-section="cards">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M2 10h20M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Tarjetas</span>
+      </a>
+      <a href="#" class="nav-item" data-section="budget">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Presupuestos</span>
+      </a>
+      <a href="#" class="nav-item" data-section="savings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Metas</span>
+      </a>
+      <a href="#" class="nav-item" data-section="compras">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 6h18M16 10a4 4 0 01-8 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Compras</span>
+      </a>
+      <a href="#" class="nav-item" data-section="plan">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 14l4-4 3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Plan</span>
+      </a>
+      <a href="#" class="nav-item" data-section="fondos">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span>Fondos</span>
+      </a>
+      <a href="#" class="nav-item" data-section="alerts">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Alertas</span>
+        <span class="nav-badge" id="nav-alerts-badge" hidden></span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="user-card" id="user-card-btn" aria-haspopup="true" aria-expanded="false" aria-controls="user-popover">
+        <div class="user-avatar">D</div>
+        <div class="user-info">
+          <span class="user-name">David</span>
+          <span class="user-status" id="user-status"><span class="status-dot"></span><span id="user-status-text">Sincronizado</span></span>
+        </div>
+        <svg class="user-card-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="user-popover" id="user-popover" hidden role="menu" aria-labelledby="user-card-btn">
+        <button type="button" class="user-popover-item" id="user-pop-sync" role="menuitem">
+          <span class="user-popover-icon">↻</span>
+          <span class="user-popover-label">Sincronizar ahora</span>
+        </button>
+        <div class="user-popover-info">
+          <span class="user-popover-info-label">Última actualización</span>
+          <span class="user-popover-info-value" id="user-pop-last">—</span>
+        </div>
+      </div>
+      <button class="btn-sync" id="btn-refresh">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M23 4v6h-6M1 20v-6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 9a9 9 0 0114.85-3.36L23 10M1 14l4.65 4.36A9 9 0 0020.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sincronizar
+      </button>
+      <span class="last-update" id="last-update">—</span>
+    </div>
+  </aside>
+
+  <!-- ====================== MAIN ====================== -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="section-title">Resumen Financiero</h1>
+        <p class="topbar-subtitle"><span id="topbar-hint">Así van tus finanzas el día de hoy</span></p>
+      </div>
+      <div class="topbar-actions">
+        <div class="month-picker" id="month-picker">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <select id="month-select">
+            <option value="all">Todo el periodo</option>
+          </select>
+        </div>
+        <button class="btn btn-outline" id="btn-filters" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M6 12h12M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="btn-label-desktop">Filtros</span>
+        </button>
+        <button class="btn btn-primary" id="btn-add-tx">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <span class="btn-label-desktop">Agregar transacción</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- FILTERS COLLAPSIBLE -->
+    <div class="filters-bar" id="filters-bar" hidden>
+      <div class="filter-group">
+        <label for="filter-date-start">Desde</label>
+        <input type="date" id="filter-date-start">
+      </div>
+      <div class="filter-group">
+        <label for="filter-date-end">Hasta</label>
+        <input type="date" id="filter-date-end">
+      </div>
+      <div class="filter-group">
+        <label for="filter-category">Categoría</label>
+        <select id="filter-category"><option value="all">Todas</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-subcategory">Subcategoría</label>
+        <select id="filter-subcategory"><option value="all">Todas</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-account">Cuenta</label>
+        <select id="filter-account"><option value="all">Todas</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-type">Tipo</label>
+        <select id="filter-type">
+          <option value="all">Todos</option>
+          <option value="gasto">Gastos</option>
+          <option value="ingreso">Ingresos</option>
+          <option value="transferencia">Transferencias</option>
+          <option value="pago_tc">Pago TC</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-revisado">Revisado</label>
+        <select id="filter-revisado">
+          <option value="all">Todos</option>
+          <option value="no_revisados">Solo sin revisar</option>
+          <option value="revisados">Solo revisados</option>
+        </select>
+      </div>
+      <button class="btn btn-ghost" id="btn-clear-filters">Limpiar</button>
+    </div>
+
+    <div class="content-scroll">
+
+    <!-- ============================================================ -->
+    <!-- SECTION: OVERVIEW                                             -->
+    <!-- ============================================================ -->
+    <section class="section section-overview active" id="section-overview">
+
+      <!-- Tira de chips accionables (Decisión 3-C, sesión 2026-05-16).
+           Aparecen solo cuando hay algo que decidir HOY. renderAccionables() en app.js
+           inyecta su contenido y maneja los clicks (navegación contextual). -->
+      <p class="accionables-context" id="accionables-context" hidden>Acciones de hoy · independientes de tus filtros</p>
+      <div class="accionables-row" id="accionables-row" hidden></div>
+
+      <!-- Hero LIQUIDEZ HOY (Decisión #4, sesión 2026-05-17). Suma de BC + Nu Ahorros
+           + efectivo + Cajita Salidas (las 4 cuentas líquidas según el motor del Plan).
+           Independiente de filtros: siempre refleja HOY. -->
+      <div class="liquidez-hero" id="liquidez-hero" data-hide-card-id="liquidez-hero" hidden>
+        <button class="hide-btn hide-btn--corner" data-hide-toggle="liquidez-hero" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="liquidez-hero__top">
+          <span class="liquidez-hero__label">LIQUIDEZ HOY</span>
+          <span class="liquidez-hero__badge" id="liquidez-hero-badge">— cuentas activas</span>
+        </div>
+        <span class="liquidez-hero__value" id="liquidez-hero-value">—</span>
+        <div class="liquidez-hero__pills" id="liquidez-hero-detail"></div>
+      </div>
+
+      <!-- KPIs row -->
+      <div class="kpi-grid kpi-grid--5">
+
+        <div class="kpi-card kpi--income" data-kpi="ingresos" data-hide-card-id="kpi-ingresos">
+          <button class="hide-btn hide-btn--corner" data-hide-toggle="kpi-ingresos" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="kpi-top">
+            <div class="kpi-icon kpi-icon--green" aria-hidden="true">↑</div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Total Ingresos</span>
+              <span class="kpi-period" id="kpi-ingresos-period">de este mes</span>
+              <span class="kpi-value" id="kpi-ingresos">—</span>
+              <span class="kpi-trend" id="kpi-ingresos-trend">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi--expense" data-kpi="gastos" data-hide-card-id="kpi-gastos">
+          <button class="hide-btn hide-btn--corner" data-hide-toggle="kpi-gastos" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="kpi-top">
+            <div class="kpi-icon kpi-icon--red" aria-hidden="true">↓</div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Total Gastos</span>
+              <span class="kpi-period" id="kpi-gastos-period">de este mes</span>
+              <span class="kpi-value" id="kpi-gastos">—</span>
+              <span class="kpi-trend" id="kpi-gastos-trend">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi--balance" data-kpi="balance" data-hide-card-id="kpi-balance">
+          <button class="hide-btn hide-btn--corner" data-hide-toggle="kpi-balance" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="kpi-top">
+            <div class="kpi-icon kpi-icon--blue" aria-hidden="true">≡</div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Flujo del mes</span>
+              <span class="kpi-value" id="kpi-balance">—</span>
+              <span class="kpi-trend" id="kpi-balance-trend">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi--save" data-kpi="ahorro">
+          <div class="kpi-top">
+            <div class="kpi-icon kpi-icon--orange" aria-hidden="true">%</div>
+            <div class="kpi-meta">
+              <span class="kpi-label">% que ahorras</span>
+              <span class="kpi-value" id="kpi-ahorro">—</span>
+              <span class="kpi-trend" id="kpi-ahorro-trend">—</span>
+              <span class="kpi-trend kpi-trend--muted">(ingresos − gastos) / ingresos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi--patrimonio" data-kpi="patrimonio" data-hide-card-id="kpi-patrimonio">
+          <button class="hide-btn hide-btn--corner" data-hide-toggle="kpi-patrimonio" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="kpi-top">
+            <div class="kpi-icon kpi-icon--teal" aria-hidden="true">≡</div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Patrimonio Neto</span>
+              <span class="kpi-value" id="kpi-patrimonio">—</span>
+              <span class="kpi-trend kpi-trend--muted" id="kpi-patrimonio-sub">Activos − Pasivos</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline-río: cauce del mes (ingresos arriba, gastos abajo, saldo líquido al fondo) -->
+      <div class="card timeline-rio-card">
+        <div class="card-header">
+          <h3>Cauce del mes <small>Ingresos arriba · gastos abajo · saldo líquido al fondo</small></h3>
+          <span class="badge-period">Mes en curso</span>
+        </div>
+        <div class="card-body">
+          <div class="timeline-rio-viz" id="timeline-rio-viz"></div>
+          <div class="timeline-rio-legend" id="timeline-rio-legend"></div>
+        </div>
+      </div>
+
+      <!-- Mid row 1: En qué se va la plata + Presupuesto vs real + Alertas -->
+      <div class="grid grid-mid">
+
+        <div class="card card--charts">
+          <div class="card-header">
+            <h3>En qué se va la plata</h3>
+            <div class="card-header-side">
+              <span class="badge-period">Gasto por categoría</span>
+              <a href="#" class="card-link" data-section="budget">Ver todas →</a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container chart-container--md">
+              <canvas id="chart-gastos-categoria"></canvas>
+              <div class="donut-center" id="gastos-cat-center"></div>
+            </div>
+            <div class="legend-stack" id="legend-gastos-cat"></div>
+          </div>
+        </div>
+
+        <div class="card card--charts">
+          <div class="card-header">
+            <h3>Presupuesto vs gasto real</h3>
+            <div class="card-header-side">
+              <span class="badge-period">Este mes</span>
+              <a href="#" class="card-link" data-section="budget">Ver todas →</a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container chart-container--md"><canvas id="chart-presupuesto-real"></canvas></div>
+            <p class="chart-empty" id="presupuesto-real-empty" hidden>Aún no has configurado presupuestos. <a href="#" class="card-link" data-section="budget">Ir a Presupuestos →</a></p>
+          </div>
+        </div>
+
+        <div class="card card--charts">
+          <div class="card-header">
+            <h3>Nómina: base vs bonos</h3>
+            <div class="card-header-side">
+              <span class="badge-period">Últimos 6 meses</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container chart-container--md"><canvas id="chart-nomina-bonos"></canvas></div>
+            <p class="chart-empty" id="nomina-bonos-empty" hidden>Sin ingresos de nómina en los últimos 6 meses.</p>
+            <div class="legend-stack" id="legend-nomina-bonos"></div>
+          </div>
+        </div>
+
+        <div class="card card--alerts">
+          <div class="card-header"><h3>Sugerencias y Alertas</h3><a href="#" class="card-link" data-section="alerts">Ver todas →</a></div>
+          <div class="card-body">
+            <div class="alerts-list" id="alerts-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mid row 2: Proyección a futuro + Presupuestos del mes -->
+      <div class="grid grid-mid grid-mid--2-1">
+        <div class="card card--charts">
+          <div class="card-header">
+            <h3>Proyección a futuro</h3>
+            <div class="card-header-side">
+              <span class="badge-period">Próximas quincenas</span>
+              <a href="#" class="card-link" data-section="plan">Ver todas →</a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container chart-container--lg"><canvas id="chart-proyeccion-quincenas"></canvas></div>
+            <p class="chart-empty" id="proyeccion-quincenas-empty" hidden>Sin quincenas proyectadas en el horizonte.</p>
+            <p class="chart-hint">Líquido proyectado al cierre de cada quincena. Toca una barra para abrir el Plan.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Presupuestos del Mes</h3><a href="#" class="card-link" data-section="budget">Ver todos →</a></div>
+          <div class="card-body">
+            <div class="budget-mini-list" id="budget-mini-list"></div>
+            <div class="budget-mini-summary" id="budget-mini-summary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Últimas transacciones — formato feed con avatar circular (P2 #9). -->
+      <div class="grid">
+        <div class="card">
+          <div class="card-header"><h3>Últimas Transacciones</h3><a href="#" class="card-link" data-section="transactions">Ver todas →</a></div>
+          <div class="card-body">
+            <div class="tx-feed" id="overview-tx-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION: TRANSACTIONS                                         -->
+    <!-- ============================================================ -->
+    <section class="section section-transactions" id="section-transactions">
+      <div class="card">
+        <div class="card-header">
+          <h3>Todas las Transacciones</h3>
+          <div class="table-search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="text" id="table-search" placeholder="Buscar transacción">
+          </div>
+        </div>
+        <div class="card-body table-wrap">
+          <table class="tx-table" id="tx-table">
+            <thead><tr>
+              <th data-sort="fecha" class="sortable">Fecha <span class="sort-arrow"></span></th>
+              <th data-sort="tipo" class="sortable">Tipo <span class="sort-arrow"></span></th>
+              <th data-sort="descripcion" class="sortable">Descripción <span class="sort-arrow"></span></th>
+              <th data-sort="categoria" class="sortable">Categoría <span class="sort-arrow"></span></th>
+              <th data-sort="cuenta">Cuenta</th>
+              <th data-sort="monto" class="sortable ta-r">Monto <span class="sort-arrow"></span></th>
+              <th></th>
+            </tr></thead>
+            <tbody id="tx-table-body"></tbody>
+          </table>
+          <div class="tx-footer-summary" id="tx-footer-summary" data-hide-card-id="tx-footer" hidden>
+            <button class="hide-btn hide-btn--corner" data-hide-toggle="tx-footer" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <div class="tx-footer-item">
+              <span class="tx-footer-label">Filas filtradas</span>
+              <strong id="tx-footer-count">0</strong>
+            </div>
+            <div class="tx-footer-item tx-footer--in">
+              <span class="tx-footer-label">↑ Ingresos</span>
+              <strong id="tx-footer-ingresos">$0</strong>
+            </div>
+            <div class="tx-footer-item tx-footer--out">
+              <span class="tx-footer-label">↓ Gastos</span>
+              <strong id="tx-footer-gastos">$0</strong>
+            </div>
+            <div class="tx-footer-item tx-footer--paytc">
+              <span class="tx-footer-label">↪ Pagos TC</span>
+              <strong id="tx-footer-paytc">$0</strong>
+            </div>
+            <div class="tx-footer-item tx-footer--neto">
+              <span class="tx-footer-label">= Neto</span>
+              <strong id="tx-footer-neto">$0</strong>
+            </div>
+          </div>
+          <div class="table-pagination" id="table-pagination"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION: ACCOUNTS                                             -->
+    <!-- ============================================================ -->
+    <section class="section section-accounts" id="section-accounts">
+      <div class="grid grid-mid grid-mid--2-1">
+        <!-- Hero Patrimonio Neto: valor grande + delta vs mes anterior + tendencia 3m
+             + sparkline 12 meses. Reemplaza la línea retrospectiva 6m que no
+             daba info accionable (sesión 2026-05-22 cont). Usa patrimonioNetoAt
+             para reconstrucción contable correcta, no aproximación de runningNet. -->
+        <div class="card patrimonio-hero" data-hide-card-id="patrimonio-hero">
+          <div class="card-header"><h3>Patrimonio Neto</h3><button class="hide-btn" data-hide-toggle="patrimonio-hero" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+          <div class="card-body">
+            <div class="patrimonio-hero-row">
+              <span class="patrimonio-hero-value" id="patrimonio-hero-value">—</span>
+              <span class="patrimonio-hero-trend" id="patrimonio-hero-trend">—</span>
+            </div>
+            <div class="patrimonio-hero-delta" id="patrimonio-hero-delta">—</div>
+            <div class="patrimonio-hero-sparkline">
+              <canvas id="chart-patrimonio-sparkline"></canvas>
+              <div class="sparkline-axis"><span id="sparkline-axis-from">—</span><span id="sparkline-axis-to">—</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- Composición del patrimonio: donut con 3 sectores (Líquido / Cajitas /
+             Deuda TC). Reemplaza el Activos vs Pasivos binario que no permitía
+             ver de dónde sale o entra la plata. -->
+        <div class="card" data-hide-card-id="patrimonio-composicion">
+          <div class="card-header"><h3>Composición</h3><button class="hide-btn" data-hide-toggle="patrimonio-composicion" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+          <div class="card-body">
+            <div class="chart-container chart-container--md"><canvas id="chart-patrimonio-composicion"></canvas></div>
+            <div class="patrimonio-composicion-legend" id="patrimonio-composicion-legend"></div>
+          </div>
+        </div>
+      </div>
+      <div class="accounts-grid" id="accounts-grid"></div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION: CARDS (TC)                                          -->
+    <!-- ============================================================ -->
+    <section class="section section-cards" id="section-cards">
+      <div class="cards-grid" id="cards-grid"></div>
+      <!-- Utilización por tarjeta: barras horizontales con zona crítica (verde
+           <30%, amarillo 30-70%, rojo >70%). Regla de score crediticio: arriba
+           de 30% baja tu score, arriba de 70% es señal de riesgo financiero.
+           Reemplaza la gráfica de barras de 6m que no daba info accionable. -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Utilización de tus tarjetas</h3>
+          <span class="card-header-hint">Regla del 30%: mantente debajo para conservar tu score crediticio.</span>
+        </div>
+        <div class="card-body">
+          <div class="tc-utilization" id="tc-utilization"></div>
+          <div class="tc-utilization-summary" id="tc-utilization-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION: BUDGET                                               -->
+    <!-- ============================================================ -->
+    <section class="section section-budget" id="section-budget">
+      <div class="card">
+        <div class="card-header">
+          <h3>Presupuestos del Mes</h3>
+          <span class="card-hint">Editar un presupuesto guarda automáticamente en <code>config_dashboard</code> del Sheet.</span>
+        </div>
+        <div class="card-body">
+          <div class="budget-grid" id="budget-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION: SAVINGS                                              -->
+    <!-- ============================================================ -->
+    <section class="section section-savings" id="section-savings">
+      <!-- Resumen del módulo de metas -->
+      <div class="card metas-resumen-card" data-hide-card-id="metas-resumen">
+        <button class="hide-btn hide-btn--corner" data-hide-toggle="metas-resumen" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="card-body">
+          <div class="metas-resumen" id="metas-resumen">
+            <div class="metas-resumen-item">
+              <span class="metas-label">Metas activas</span>
+              <strong class="metas-value" id="metas-resumen-activas">—</strong>
+            </div>
+            <div class="metas-resumen-item">
+              <span class="metas-label">Avance total</span>
+              <strong class="metas-value" id="metas-resumen-avance">—</strong>
+            </div>
+            <div class="metas-resumen-item">
+              <span class="metas-label">Capacidad mensual</span>
+              <strong class="metas-value" id="metas-resumen-capacidad">—</strong>
+              <span class="metas-hint" id="metas-resumen-capacidad-hint"></span>
+            </div>
+            <div class="metas-resumen-item">
+              <span class="metas-label">Aporte mensual asignado</span>
+              <strong class="metas-value" id="metas-resumen-aportes">—</strong>
+              <span class="metas-hint" id="metas-resumen-aportes-hint"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar: + agregar + filtros -->
+      <div class="card metas-toolbar-card">
+        <div class="card-body metas-toolbar-body">
+          <button class="btn btn-primary" id="btn-add-meta">+ Agregar meta</button>
+          <div class="metas-filters">
+            <label class="metas-filter">
+              <span>Estado</span>
+              <select id="metas-filter-estado">
+                <option value="activas">Solo activas</option>
+                <option value="todas">Todas</option>
+                <option value="activa">Activa</option>
+                <option value="cumplida">Cumplida</option>
+                <option value="pausada">Pausada</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </label>
+            <label class="metas-filter">
+              <span>Tipo</span>
+              <select id="metas-filter-tipo">
+                <option value="todos">Todos</option>
+                <option value="ahorro">Ahorro</option>
+                <option value="deuda">Deuda</option>
+                <option value="patrimonio">Patrimonio</option>
+              </select>
+            </label>
+            <label class="metas-filter">
+              <span>Orden</span>
+              <select id="metas-sort">
+                <option value="prioridad">Prioridad</option>
+                <option value="fecha_limite">Fecha límite</option>
+                <option value="progreso">Progreso</option>
+                <option value="monto_objetivo">Monto objetivo</option>
+                <option value="creado_en">Más recientes</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid de cards de metas -->
+      <div class="metas-grid" id="metas-grid">—</div>
+    </section>
+
+    <!-- ============================ META MODAL ============================ -->
+    <div class="modal-backdrop" id="meta-modal-backdrop" hidden>
+      <div class="modal modal-lg" role="dialog" aria-labelledby="meta-modal-title">
+        <div class="modal-header">
+          <h3 id="meta-modal-title">Nueva meta</h3>
+          <button class="modal-close" id="meta-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="modal-body">
+          <form id="meta-modal-form" class="meta-form">
+            <input type="hidden" id="meta-form-id">
+
+            <div class="meta-form-row">
+              <label class="meta-field meta-field-grow">
+                <span>Nombre de la meta</span>
+                <input type="text" id="meta-form-nombre" placeholder="Ej: Fondo de emergencia 6 meses" required>
+              </label>
+              <label class="meta-field">
+                <span>Prioridad</span>
+                <select id="meta-form-prioridad">
+                  <option value="alta">🔴 Alta</option>
+                  <option value="media" selected>🟡 Media</option>
+                  <option value="baja">⚪ Baja</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="meta-form-row">
+              <label class="meta-field meta-field-grow">
+                <span>Tipo de meta</span>
+                <select id="meta-form-tipo" required>
+                  <option value="ahorro">💰 Ahorro acumulado — alcanzar un saldo</option>
+                  <option value="deuda">💳 Pago de deuda — bajar saldo de una TC</option>
+                  <option value="patrimonio">📈 Patrimonio — neto total (activos − pasivos)</option>
+                </select>
+              </label>
+              <label class="meta-field">
+                <span>Estado</span>
+                <select id="meta-form-estado">
+                  <option value="activa">Activa</option>
+                  <option value="pausada">Pausada</option>
+                  <option value="cumplida">Cumplida</option>
+                  <option value="cancelada">Cancelada</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="meta-form-row">
+              <label class="meta-field meta-field-grow">
+                <span>Monto objetivo (COP)</span>
+                <input type="number" id="meta-form-monto" min="0" step="100000" placeholder="0" required>
+              </label>
+              <label class="meta-field">
+                <span>Fecha límite</span>
+                <input type="date" id="meta-form-fecha">
+              </label>
+            </div>
+
+            <div id="meta-form-cuentas-wrap">
+              <label class="meta-field">
+                <span>Cuentas trackeadas <small>(saldos contados para esta meta)</small></span>
+                <div id="meta-form-cuentas" class="meta-cuentas-checkboxes"></div>
+              </label>
+            </div>
+
+            <div class="meta-form-row">
+              <label class="meta-field meta-field-grow">
+                <span>Valor inicial <small id="meta-valor-inicial-hint">(saldo de referencia para calcular % de avance)</small></span>
+                <input type="number" id="meta-form-valor-inicial" min="0" step="100000" placeholder="0" aria-describedby="meta-valor-inicial-hint">
+              </label>
+              <label class="meta-field">
+                <span>Aporte mensual sugerido</span>
+                <input type="number" id="meta-form-aporte" min="0" step="50000" placeholder="auto" readonly aria-describedby="meta-aporte-hint">
+                <small id="meta-aporte-hint" class="meta-form-hint">Se calcula automáticamente: (objetivo − actual) / meses restantes</small>
+              </label>
+            </div>
+
+            <label class="meta-field">
+              <span>Notas</span>
+              <textarea id="meta-form-notas" rows="2" placeholder="Contexto, motivo, plan…"></textarea>
+            </label>
+
+            <div class="modal-actions" style="flex-wrap:wrap">
+              <button type="submit" class="btn btn-primary">💾 Guardar</button>
+              <button type="button" class="btn btn-ghost" id="meta-modal-cancel">Cancelar</button>
+              <button type="button" class="btn btn-success" id="meta-modal-cumplir" hidden>🎉 Marcar cumplida</button>
+              <button type="button" class="btn btn-ghost" id="meta-modal-delete" hidden style="color:#ef4444">🗑 Eliminar</button>
+            </div>
+            <span class="modal-status" id="meta-modal-status"></span>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SECTION: COMPRAS PLANEADAS (wishlist)                         -->
+    <!-- ============================================================ -->
+    <section class="section section-compras" id="section-compras">
+      <!-- Header de conciliación: saldo cuenta vs total wishlist -->
+      <div class="card compras-conciliacion-card" data-hide-card-id="compras-conciliacion">
+        <button class="hide-btn hide-btn--corner" data-hide-toggle="compras-conciliacion" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="card-body">
+          <div class="compras-conciliacion" id="compras-conciliacion">
+            <div class="compras-conciliacion-item">
+              <span class="compras-label">Saldo cuenta apartado</span>
+              <span class="compras-value" id="compras-saldo-cuenta">$0</span>
+              <span class="compras-hint">Cuenta `compras_proyectadas`</span>
+            </div>
+            <div class="compras-conciliacion-item">
+              <span class="compras-label">Ahorrado en wishlist</span>
+              <span class="compras-value" id="compras-saldo-wishlist">$0</span>
+              <span class="compras-hint" id="compras-wishlist-count">0 items activos</span>
+            </div>
+            <div class="compras-conciliacion-item compras-diff" id="compras-diff-block">
+              <span class="compras-label">Diferencia</span>
+              <span class="compras-value" id="compras-diff-value">$0</span>
+              <span class="compras-hint" id="compras-diff-hint">Conciliado</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar: agregar + filtros -->
+      <div class="compras-toolbar">
+        <button class="btn btn-primary" id="btn-add-compra">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <span>Agregar compra</span>
+        </button>
+        <!-- Visible solo cuando hay saldo libre sin asignar (Diferencia > 0) y compras elegibles. -->
+        <button class="btn btn-secondary" id="btn-asignar-saldo" type="button" hidden title="Repartir entre tus compras el saldo que ya está en la cuenta apartada">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="btn-asignar-label">Asignar saldo libre</span>
+        </button>
+        <div class="compras-filters">
+          <select id="compras-filter-estado" class="compras-select">
+            <option value="activas">Activas (no ejecutadas/canceladas)</option>
+            <option value="todas">Todas</option>
+            <option value="planeada">Planeadas</option>
+            <option value="ahorrando">Ahorrando</option>
+            <option value="lista">Listas para comprar</option>
+            <option value="ejecutada">Ejecutadas</option>
+            <option value="cancelada">Canceladas</option>
+          </select>
+          <select id="compras-filter-prioridad" class="compras-select">
+            <option value="todas">Todas las prioridades</option>
+            <option value="alta">Alta</option>
+            <option value="media">Media</option>
+            <option value="baja">Baja</option>
+          </select>
+          <select id="compras-sort" class="compras-select">
+            <option value="prioridad">Ordenar por prioridad</option>
+            <option value="fecha_objetivo">Por fecha objetivo</option>
+            <option value="progreso">Por progreso</option>
+            <option value="monto_estimado">Por monto</option>
+            <option value="creado_en">Por más reciente</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Lista de compras (cards) -->
+      <div class="compras-grid" id="compras-grid">
+        <p class="compras-empty">Cargando...</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION: PLAN FINANCIERO                                      -->
+    <!-- ============================================================ -->
+    <section class="section section-plan" id="section-plan">
+      <!-- Toolbar: horizonte temporal + acciones -->
+      <div class="plan-toolbar">
+        <div class="plan-horizon-group">
+          <span class="plan-horizon-label">Horizonte:</span>
+          <div class="plan-horizon-tabs" id="plan-horizon-tabs">
+            <button data-h="30">30 días</button>
+            <button data-h="60" class="active">60 días</button>
+            <button data-h="90">90 días</button>
+          </div>
+        </div>
+        <button class="btn btn-outline" id="btn-edit-recurrentes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.49 8.49l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.49-8.49l2.83-2.83" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Recurrentes</span>
+        </button>
+      </div>
+
+      <!-- KPIs: pagos pendientes + alertas + saldo final proyectado -->
+      <div class="plan-kpi-grid">
+        <div class="card plan-kpi-card" data-hide-card-id="plan-kpi-pagos-tc">
+          <button class="hide-btn hide-btn--corner" data-hide-toggle="plan-kpi-pagos-tc" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <span class="plan-kpi-label">Pagos TC en horizonte</span>
+          <span class="plan-kpi-value" id="plan-kpi-pagos">—</span>
+          <span class="plan-kpi-hint" id="plan-kpi-pagos-hint">—</span>
+        </div>
+        <div class="card plan-kpi-card" data-hide-card-id="plan-kpi-liquidez">
+          <button class="hide-btn hide-btn--corner" data-hide-toggle="plan-kpi-liquidez" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <span class="plan-kpi-label">Liquidez proyectada (fin del horizonte)</span>
+          <span class="plan-kpi-value" id="plan-kpi-liquidez">—</span>
+          <span class="plan-kpi-hint" id="plan-kpi-liquidez-hint">BC + Nu Ahorros + Efectivo + Cajita salidas</span>
+        </div>
+        <div class="card plan-kpi-card" data-hide-card-id="plan-kpi-patrimonio">
+          <button class="hide-btn hide-btn--corner" data-hide-toggle="plan-kpi-patrimonio" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <span class="plan-kpi-label">Patrimonio proyectado</span>
+          <span class="plan-kpi-value" id="plan-kpi-patrimonio">—</span>
+          <span class="plan-kpi-hint" id="plan-kpi-patrimonio-hint">Activos − Pasivos al final del horizonte</span>
+        </div>
+        <div class="card plan-kpi-card" data-hide-card-id="plan-kpi-intereses">
+          <button class="hide-btn hide-btn--corner" data-hide-toggle="plan-kpi-intereses" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <span class="plan-kpi-label">Intereses proyectados</span>
+          <span class="plan-kpi-value" id="plan-kpi-intereses">—</span>
+          <span class="plan-kpi-hint" id="plan-kpi-intereses-hint">Rendimientos de cajitas y CDT durante el horizonte</span>
+        </div>
+      </div>
+
+      <!-- Resumen por quincena -->
+      <div class="card">
+        <div class="card-header"><h3>📊 Resumen por quincena</h3></div>
+        <div class="card-body">
+          <div class="quincenas-grid" id="quincenas-grid">—</div>
+        </div>
+      </div>
+
+      <!-- Calendario de obligaciones e ingresos -->
+      <div class="card">
+        <div class="card-header cal-header">
+          <h3>📅 Calendario financiero</h3>
+          <div class="cal-nav">
+            <button class="cal-nav-btn" id="cal-prev" type="button" aria-label="Mes anterior">◀</button>
+            <button class="cal-nav-btn cal-nav-hoy" id="cal-hoy" type="button">Hoy</button>
+            <button class="cal-nav-btn" id="cal-next" type="button" aria-label="Mes siguiente">▶</button>
+            <span class="cal-titulo" id="cal-titulo">—</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="cal-leyenda">
+            <span class="cal-leyenda-item"><span class="cal-dot" style="background:#10b981"></span>Ingreso</span>
+            <span class="cal-leyenda-item"><span class="cal-dot" style="background:#ef4444"></span>Atrasada</span>
+            <span class="cal-leyenda-item"><span class="cal-dot" style="background:#f59e0b"></span>Urgente (≤14d)</span>
+            <span class="cal-leyenda-item"><span class="cal-dot" style="background:#3b82f6"></span>Próxima</span>
+            <span class="cal-leyenda-item"><span class="cal-dot" style="background:#94a3b8"></span>Pagada / cancelada</span>
+          </div>
+          <div class="cal-weekdays">
+            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+          </div>
+          <div class="cal-grid" id="calendario-obligaciones">—</div>
+          <div class="cal-resumen" id="cal-resumen"></div>
+        </div>
+      </div>
+
+      <!-- Sugerencias del motor -->
+      <div class="card" id="plan-sugerencias-card" hidden>
+        <div class="card-header"><h3>💡 Sugerencias del motor</h3></div>
+        <div class="card-body">
+          <div id="plan-sugerencias">—</div>
+        </div>
+      </div>
+
+      <!-- Línea de evolución del saldo líquido -->
+      <div class="card">
+        <div class="card-header"><h3>📈 Evolución del saldo líquido proyectado</h3></div>
+        <div class="card-body">
+          <div class="chart-container chart-container--lg"><canvas id="chart-plan-liquidez"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Calendario de eventos (colapsable) -->
+      <details class="card">
+        <summary class="card-header" style="cursor:pointer;list-style:none">
+          <h3>🗓 Calendario detallado de eventos</h3>
+          <span class="card-link" id="plan-calendar-stats">—</span>
+        </summary>
+        <div class="card-body">
+          <div id="plan-calendar">—</div>
+        </div>
+      </details>
+
+      <!-- Alertas de liquidez -->
+      <div class="card" id="plan-alerts-card" hidden>
+        <div class="card-header"><h3>⚠ Alertas de liquidez</h3></div>
+        <div class="card-body">
+          <div id="plan-alerts-list">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION: FONDOS (sinking funds)                               -->
+    <!-- ============================================================ -->
+    <section class="section section-fondos" id="section-fondos">
+      <!-- Resumen -->
+      <div class="card fondos-resumen-card" data-hide-card-id="fondos-resumen">
+        <button class="hide-btn hide-btn--corner" data-hide-toggle="fondos-resumen" data-state="open" type="button" aria-label="Ocultar saldo" title="Ocultar/mostrar saldo"><svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A11 11 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-3.17 4.19M1 1l22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="card-body">
+          <div class="fondos-resumen">
+            <div class="fondos-resumen-item">
+              <span class="fondos-label">Fondos activos</span>
+              <span class="fondos-value" id="fondos-count-activos">0</span>
+              <span class="fondos-hint" id="fondos-count-hint">—</span>
+            </div>
+            <div class="fondos-resumen-item">
+              <span class="fondos-label">Total ahorrado</span>
+              <span class="fondos-value" id="fondos-total-ahorrado">$0</span>
+              <span class="fondos-hint">Suma de ahorrado_actual de fondos activos</span>
+            </div>
+            <div class="fondos-resumen-item">
+              <span class="fondos-label">Objetivo total</span>
+              <span class="fondos-value" id="fondos-total-objetivo">$0</span>
+              <span class="fondos-hint" id="fondos-progress-hint">—</span>
+            </div>
+            <div class="fondos-resumen-item">
+              <span class="fondos-label">Aporte mensual total</span>
+              <span class="fondos-value" id="fondos-aporte-mensual">$0</span>
+              <span class="fondos-hint">Suma de aportes mensuales activos</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="compras-toolbar">
+        <button class="btn btn-primary" id="btn-add-fondo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <span>Agregar fondo</span>
+        </button>
+        <div class="compras-filters">
+          <select id="fondos-filter-estado" class="compras-select">
+            <option value="activos">Activos (no ejecutados/cancelados)</option>
+            <option value="todos">Todos</option>
+            <option value="activo">Solo activo</option>
+            <option value="pausado">Pausado</option>
+            <option value="completado">Completado (ahorro listo)</option>
+            <option value="ejecutado">Ejecutado</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+          <select id="fondos-sort" class="compras-select">
+            <option value="fecha_uso">Por fecha de uso</option>
+            <option value="progreso">Por progreso</option>
+            <option value="aporte">Por aporte mensual</option>
+            <option value="objetivo">Por monto objetivo</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Lista de fondos -->
+      <div class="compras-grid" id="fondos-grid">
+        <p class="compras-empty">Cargando...</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION: ALERTS                                               -->
+    <!-- ============================================================ -->
+    <section class="section section-alerts" id="section-alerts">
+      <div class="card">
+        <div class="card-header"><h3>Sugerencias y Alertas</h3></div>
+        <div class="card-body">
+          <div class="alerts-list alerts-list--full" id="alerts-list-full"></div>
+        </div>
+      </div>
+    </section>
+
+    </div><!-- /content-scroll -->
+  </main>
+</div><!-- /app -->
+
+<!-- ============================ MODAL ============================ -->
+<!-- Modal KPI drill-down (Total Ingresos / Total Gastos del Resumen).
+     Reusa el wrapper estándar .modal-backdrop/.modal → hereda fadein del
+     backdrop + animación modalIn del modal (scale 0.82→1 + slide). Lee de
+     STATE.filtered (NO toca STATE.filters globales del dashboard). -->
+<div class="modal-backdrop" id="kpi-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog" aria-labelledby="kpi-modal-title">
+    <div class="modal-header">
+      <h3 id="kpi-modal-title">—</h3>
+      <button class="modal-close" id="kpi-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="kpi-modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="tx-modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="tx-modal-title">
+    <div class="modal-header">
+      <h3 id="tx-modal-title">Editar transacción</h3>
+      <button class="modal-close" id="tx-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="tx-modal-meta"></div>
+      <form id="tx-modal-form" class="modal-form">
+        <div class="modal-row">
+          <label>Tipo
+            <select name="tipo">
+              <option value="gasto">Gasto</option>
+              <option value="ingreso">Ingreso</option>
+              <option value="transferencia">Transferencia</option>
+              <option value="pago_tc">Pago TC</option>
+            </select>
+          </label>
+          <label>Cuenta origen
+            <select name="cuenta_origen"></select>
+          </label>
+          <label>Cuenta destino
+            <select name="cuenta_destino"></select>
+          </label>
+        </div>
+        <!-- N3 (2026-05-16): fecha y monto editables. Eran el agujero principal
+             para corregir errores OCR sin abrir el Sheet. -->
+        <div class="modal-row">
+          <label>Fecha
+            <input type="date" name="fecha">
+          </label>
+          <label>Monto (COP)
+            <input type="number" name="monto" min="0" step="any">
+          </label>
+        </div>
+        <div class="modal-hint" style="font-size:var(--fs-xs);color:var(--text-tertiary);margin:-6px 0 8px">
+          ⚠ Solo para corregir errores claros del OCR. Si el banco re-envía el mismo comprobante después de editar, llegará como entrada nueva y tendrás que borrarla a mano.
+        </div>
+        <div class="modal-row">
+          <label>Categoría
+            <select name="categoria"></select>
+          </label>
+          <label>Subcategoría
+            <select name="subcategoria"></select>
+          </label>
+        </div>
+        <label>Descripción
+          <textarea name="descripcion" rows="2" placeholder="Texto libre"></textarea>
+        </label>
+        <label>Comercio
+          <input type="text" name="merchant">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="tx-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="tx-modal-save">Guardar</button>
+        </div>
+        <span class="modal-status" id="tx-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ SALDAR/PAGAR MODAL ============================
+     Modal único reutilizable para "Saldar préstamo" (alguien me paga) y
+     "Pagar deuda" (yo pago a alguien). El modo se distingue con dataset.mode
+     en el backdrop. Reemplaza los 3 prompt() nativos que eran el peor flujo
+     mobile del dashboard (UX#1 del consolidado). -->
+<div class="modal-backdrop" id="saldar-modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="saldar-modal-title">
+    <div class="modal-header">
+      <h3 id="saldar-modal-title">Saldar préstamo</h3>
+      <button class="modal-close" id="saldar-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="saldar-modal-meta"></div>
+      <form id="saldar-modal-form" class="modal-form">
+        <label id="saldar-modal-cuenta-label">¿A qué cuenta te pagaron?
+          <select name="cuenta" required></select>
+        </label>
+        <div class="modal-row">
+          <label>Monto recibido (COP)
+            <input type="number" name="monto" min="0" step="1" required>
+          </label>
+          <label>Fecha del pago
+            <input type="date" name="fecha" required>
+          </label>
+        </div>
+        <div class="modal-hint" id="saldar-modal-hint" style="font-size:var(--fs-xs);color:var(--text-tertiary);min-height:18px"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="saldar-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-success" id="saldar-modal-save">Confirmar</button>
+        </div>
+        <span class="modal-status" id="saldar-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- BORRAR MOVIMIENTO modal — confirmación de borrado de una transacción.
+     Feature P1: eliminar un duplicado del OCR sin abrir Google Sheets a mano.
+     Reemplaza al confirm() nativo. El modal-stacking (initModalStacking) lo
+     deja al frente automáticamente por tener la clase .modal-backdrop. -->
+<div class="modal-backdrop" id="delete-tx-modal-backdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-labelledby="delete-tx-modal-title">
+    <div class="modal-header">
+      <h3 id="delete-tx-modal-title">Borrar movimiento</h3>
+      <button class="modal-close" id="delete-tx-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-intro">Esta acción no se puede deshacer. La fila se elimina de la hoja de cálculo.</p>
+      <div class="delete-tx-summary" id="delete-tx-summary"></div>
+      <div class="delete-tx-warn" id="delete-tx-warn" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="delete-tx-modal-cancel">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="delete-tx-modal-confirm">Borrar</button>
+      </div>
+      <span class="modal-status" id="delete-tx-modal-status"></span>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTRAR DEUDA NUEVA modal — "Yo debo".
+     Permite contraer una deuda nueva (alguien te prestó plata, o un amigo
+     pagó algo por ti). Modela un movimiento transferencia con
+     cuenta_origen=cuentas_por_pagar. Si la plata entró a una cuenta tuya,
+     cuenta_destino = ese banco; si nadie te pasó plata, queda vacío. -->
+<div class="modal-backdrop" id="deuda-modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="deuda-modal-title">
+    <div class="modal-header">
+      <h3 id="deuda-modal-title">Registrar deuda nueva</h3>
+      <button class="modal-close" id="deuda-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-intro" id="deuda-modal-intro">Anota lo que alguien te prestó o pagó por ti. Lo verás aquí hasta que lo saldes.</p>
+      <form id="deuda-modal-form" class="modal-form">
+        <label>¿Cuánto te prestaron? (COP)
+          <input type="number" name="monto" min="0" step="1" required placeholder="0">
+        </label>
+        <label>¿Quién te prestó?
+          <input type="text" name="acreedor" maxlength="60" placeholder="Nombre de quien te prestó">
+        </label>
+        <fieldset class="modal-radio-group">
+          <legend>¿La plata entró a una cuenta tuya?</legend>
+          <label class="modal-radio">
+            <input type="radio" name="entro_cuenta" value="no" checked>
+            <span>No — un amigo pagó algo por mí</span>
+          </label>
+          <label class="modal-radio">
+            <input type="radio" name="entro_cuenta" value="si">
+            <span>Sí — me prestaron plata que recibí</span>
+          </label>
+        </fieldset>
+        <label id="deuda-modal-cuenta-label" hidden>¿A qué cuenta entró?
+          <select name="cuenta_destino"></select>
+        </label>
+        <label>Fecha
+          <input type="date" name="fecha" required>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="deuda-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="deuda-modal-save">Registrar deuda</button>
+        </div>
+        <span class="modal-status" id="deuda-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTRAR ABONO modal ("Yo debo"). Abono directo (parcial o total) a una
+     deuda pendiente. Crea un GASTO (add_movimiento) y lo asocia a la deuda
+     (asociar_pago_deuda, que acepta parciales). El saldo restante se recalcula
+     y el modal de cuentas_por_pagar se reabre con el nuevo restante. -->
+<div class="modal-backdrop" id="abono-modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="abono-modal-title">
+    <div class="modal-header">
+      <h3 id="abono-modal-title">Registrar abono</h3>
+      <button class="modal-close" id="abono-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="abono-modal-meta"></div>
+      <form id="abono-modal-form" class="modal-form">
+        <label>¿Cuánto vas a abonar? (COP)
+          <input type="number" name="monto" min="0" step="1" required placeholder="0">
+        </label>
+        <div class="modal-row">
+          <label>¿Desde qué cuenta salió?
+            <select name="cuenta_origen" required></select>
+          </label>
+          <label>Fecha del abono
+            <input type="date" name="fecha" required>
+          </label>
+        </div>
+        <div class="modal-hint" id="abono-modal-hint" style="font-size:var(--fs-xs);color:var(--text-tertiary);min-height:18px"></div>
+        <p class="modal-hint" style="font-size:var(--fs-xs);color:var(--text-tertiary)">ℹ Úsalo solo si el pago no lo captura el bot automáticamente. Este abono crea un gasto; si el mismo pago entra luego por OCR/banco, podría contarse doble.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="abono-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-success" id="abono-modal-save">Registrar abono</button>
+        </div>
+        <span class="modal-status" id="abono-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTRAR PRÉSTAMO modal ("Me deben"). Espejo de deuda-modal-backdrop.
+     Un préstamo dado se modela como transferencia cta_origen→cuentas_por_cobrar.
+     NO lleva el toggle "¿entró plata?" — cuando prestás plata SIEMPRE sale de
+     una cuenta real tuya. -->
+<div class="modal-backdrop" id="prestamo-modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="prestamo-modal-title">
+    <div class="modal-header">
+      <h3 id="prestamo-modal-title">Registrar préstamo nuevo</h3>
+      <button class="modal-close" id="prestamo-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-intro" id="prestamo-modal-intro">Anota lo que le prestaste a alguien. Lo verás aquí hasta que te lo devuelvan.</p>
+      <form id="prestamo-modal-form" class="modal-form">
+        <label>¿Cuánto prestaste? (COP)
+          <input type="number" name="monto" min="0" step="1" required placeholder="0">
+        </label>
+        <label>¿A quién le prestaste?
+          <input type="text" name="deudor" maxlength="60" placeholder="Nombre de quien te debe">
+        </label>
+        <label>¿De qué cuenta salió?
+          <select name="cuenta_origen"></select>
+        </label>
+        <label>Fecha
+          <input type="date" name="fecha" required>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="prestamo-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="prestamo-modal-save">Registrar préstamo</button>
+        </div>
+        <span class="modal-status" id="prestamo-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ASOCIAR REEMBOLSO modal (Capa 4 del botón Reembolso, #58)
+     Permite al usuario asociar un ingreso ya capturado (clasificado como
+     otros_ingresos/*) a un préstamo pendiente, evitando el doble conteo.
+     Es la "segunda oportunidad" cuando el usuario se olvidó de marcar el
+     botón "🤝 Es un reembolso" al momento del bot Telegram. -->
+<!-- Modal "Asociar" reutilizado para 2 flujos (capa 4):
+       - mode='reembolso'  -> ingreso → préstamo pendiente (cuentas_por_cobrar)
+       - mode='pago_deuda' -> gasto/transferencia → deuda pendiente (cuentas_por_pagar)
+     El título y los hints se sobreescriben en runtime desde app.js. -->
+<div class="modal-backdrop" id="asociar-modal-backdrop" hidden data-mode="reembolso">
+  <div class="modal modal-lg" role="dialog" aria-labelledby="asociar-modal-title">
+    <div class="modal-header">
+      <h3 id="asociar-modal-title">🤝 Asociar a un préstamo</h3>
+      <button class="modal-close" id="asociar-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="asociar-modal-meta"></div>
+      <div id="asociar-modal-list"></div>
+      <span class="modal-status" id="asociar-modal-status"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ASOCIAR MULTI modal (Capa 4 ciclo pago_deuda — variante MULTI, #59)
+     Permite repartir UN movimiento entre MÚLTIPLES deudas pendientes en una
+     operación atómica. Cubre el caso C del usuario (2 deudas con el mismo
+     acreedor, paga con monto que cierra una y deja la otra parcial — y quiere
+     ELEGIR a cuál va el restante; FIFO automático del bot no aplica).
+     Estructura distinta del modal singular: lista con checkbox+input editable
+     + footer fijo con contador en vivo + un solo submit (no botones por card). -->
+<div class="modal-backdrop" id="asociar-multi-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog" aria-labelledby="asociar-multi-modal-title">
+    <div class="modal-header">
+      <h3 id="asociar-multi-modal-title">💸 Repartir pago entre deudas</h3>
+      <button class="modal-close" id="asociar-multi-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="asociar-multi-modal-meta"></div>
+      <div id="asociar-multi-modal-prompt" class="asociar-multi-prompt"></div>
+      <div id="asociar-multi-modal-list" class="asociar-multi-list"></div>
+      <div id="asociar-multi-modal-others" class="asociar-multi-others" hidden>
+        <button type="button" class="asociar-multi-others-toggle" id="asociar-multi-others-toggle"
+                aria-expanded="false" aria-controls="asociar-multi-others-list">
+          <span class="asociar-multi-others-caret">▸</span>
+          <span class="asociar-multi-others-label">Mostrar deudas de otros acreedores</span>
+        </button>
+        <div id="asociar-multi-others-list" class="asociar-multi-list" hidden></div>
+      </div>
+      <div id="asociar-multi-sobrante" class="asociar-multi-sobrante" hidden>
+        <div class="asociar-multi-sobrante-text" id="asociar-multi-sobrante-text"></div>
+        <div class="asociar-multi-sobrante-opts" role="radiogroup" aria-label="Qué hacer con el sobrante">
+          <button type="button" class="asociar-multi-sobrante-opt" data-sobrante-modo="ingreso" role="radio" aria-checked="false">💰 Ingreso extra mío</button>
+          <button type="button" class="asociar-multi-sobrante-opt" data-sobrante-modo="debo" role="radio" aria-checked="false">🔁 Se lo debo</button>
+          <button type="button" class="asociar-multi-sobrante-opt" data-sobrante-modo="sin_clasificar" role="radio" aria-checked="false">❓ Dejar sin clasificar</button>
+        </div>
+      </div>
+      <div class="asociar-multi-footer">
+        <div class="asociar-multi-counter" id="asociar-multi-counter">
+          <div class="asociar-multi-counter-line">
+            <span class="asociar-multi-counter-label">Total asignado:</span>
+            <span class="asociar-multi-counter-value">
+              <strong id="asociar-multi-counter-sum">$0</strong>
+              <span class="asociar-multi-counter-sep">/</span>
+              <span id="asociar-multi-counter-target">$0</span>
+            </span>
+          </div>
+          <div class="asociar-multi-counter-status" id="asociar-multi-counter-status">—</div>
+        </div>
+        <div class="asociar-multi-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="asociar-multi-autodistribute">↩ Auto-distribuir restante</button>
+        </div>
+        <button type="button" class="btn btn-primary asociar-multi-submit" id="asociar-multi-submit" disabled>
+          ✓ Aplicar asociaciones
+        </button>
+        <button type="button" class="btn btn-ghost asociar-multi-cancel" id="asociar-multi-cancel">Cancelar</button>
+        <span class="modal-status" id="asociar-multi-modal-status"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ COMPRA MODAL ============================ -->
+<div class="modal-backdrop" id="compra-modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="compra-modal-title">
+    <div class="modal-header">
+      <h3 id="compra-modal-title">Nueva compra planeada</h3>
+      <button class="modal-close" id="compra-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="compra-modal-meta"></div>
+      <form id="compra-modal-form" class="modal-form">
+        <input type="hidden" name="id">
+        <label>Nombre de la compra
+          <input type="text" name="nombre" placeholder="Ej: iPhone 15 Pro, Viaje a San Andrés..." required maxlength="200">
+        </label>
+        <div class="modal-row">
+          <label>Monto estimado (COP)
+            <input type="number" name="monto_estimado" min="1000" step="1" required>
+          </label>
+          <label>Prioridad
+            <select name="prioridad">
+              <option value="alta">🔴 Alta</option>
+              <option value="media" selected>🟡 Media</option>
+              <option value="baja">🟢 Baja</option>
+            </select>
+          </label>
+          <label>Fecha objetivo
+            <input type="date" name="fecha_objetivo">
+          </label>
+        </div>
+        <div class="modal-row">
+          <label>Estado
+            <select name="estado">
+              <option value="planeada">📝 Planeada</option>
+              <option value="ahorrando">💰 Ahorrando</option>
+              <option value="lista">✨ Lista para comprar</option>
+              <option value="ejecutada_externa">🔗 Ejecutada (externa)</option>
+              <option value="amortizando">💳 Amortizando</option>
+              <option value="amortizada">✅ Amortizada</option>
+              <option value="cancelada">✖ Cancelada</option>
+            </select>
+          </label>
+          <label>Categoría sugerida
+            <select name="categoria_sugerida"></select>
+          </label>
+          <label>Subcategoría sugerida
+            <select name="subcategoria_sugerida"></select>
+          </label>
+        </div>
+        <label>Ahorrado actual (COP)
+          <input type="number" name="ahorrado" min="0" step="1" value="0">
+          <span class="modal-hint">Lo que ya has acumulado para esta compra. Se actualiza cuando ahorras vía transferencia interna.</span>
+        </label>
+        <label>Notas
+          <textarea name="notas" rows="2" placeholder="Detalles, modelo, color, link..."></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="compra-modal-delete" hidden>🗑 Eliminar</button>
+          <button type="button" class="btn btn-ghost" id="compra-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="compra-modal-save">Guardar</button>
+          <button type="button" class="btn btn-success" id="compra-modal-execute" hidden>🛒 Ejecutar compra</button>
+          <button type="button" class="btn btn-primary" id="compra-modal-aportar" hidden>💰 Abonar</button>
+        </div>
+        <span class="modal-status" id="compra-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ EXECUTE COMPRA MODAL ============================ -->
+<div class="modal-backdrop" id="execute-modal-backdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-labelledby="execute-modal-title">
+    <div class="modal-header">
+      <h3 id="execute-modal-title">🛒 Ejecutar compra</h3>
+      <button class="modal-close" id="execute-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta" id="execute-modal-meta">Se creará automáticamente un movimiento de gasto desde la cuenta `compras_proyectadas`.</p>
+      <form id="execute-modal-form" class="modal-form">
+        <input type="hidden" name="id">
+        <label>Monto real (COP)
+          <input type="number" name="monto_real" min="1000" step="1" required>
+          <span class="modal-hint">Si el precio cambió respecto al estimado, ajusta acá.</span>
+        </label>
+        <label>Cuenta de origen
+          <select name="cuenta_origen"></select>
+          <span class="modal-hint">De dónde sale el dinero. Si pre-ahorraste, ese monto se libera automáticamente.</span>
+        </label>
+        <label>Descripción del movimiento
+          <input type="text" name="descripcion" maxlength="200">
+        </label>
+        <div class="modal-row">
+          <label>Fecha
+            <input type="date" name="fecha">
+          </label>
+          <label>Categoría
+            <select name="categoria"></select>
+          </label>
+          <label>Subcategoría
+            <select name="subcategoria"></select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="execute-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-success" id="execute-modal-confirm">Confirmar y crear gasto</button>
+        </div>
+        <span class="modal-status" id="execute-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ COMPRA DISAMBIGUATION MODAL (sesión §23) ============================ -->
+<!-- Se abre antes del compra-modal cuando el usuario crea una compra NUEVA.
+     3 opciones que mapean a los modos del schema: wishlist_pre / wishlist_externa / amortizacion_tc. -->
+<div class="modal-backdrop" id="compra-disambig-modal-backdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-labelledby="compra-disambig-title">
+    <div class="modal-header">
+      <h3 id="compra-disambig-title">🛒 Nueva compra</h3>
+      <button class="modal-close" id="compra-disambig-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta">¿En qué momento estás?</p>
+      <div class="compra-disambig-options">
+        <button type="button" class="compra-disambig-opt" data-mode="wishlist_pre">
+          <div class="compra-disambig-opt-title">Quiero ahorrar para una compra futura</div>
+          <div class="compra-disambig-opt-hint">"Aún no la compré. Voy a apartar $$ ahora y comprarla cuando junte lo suficiente."</div>
+        </button>
+        <button type="button" class="compra-disambig-opt" data-mode="wishlist_externa">
+          <div class="compra-disambig-opt-title">Ya la compré por fuera, vincular gasto</div>
+          <div class="compra-disambig-opt-hint">"La pagué (TC/débito/efectivo) y quiero asociarla a un movimiento ya registrado."</div>
+        </button>
+        <button type="button" class="compra-disambig-opt" data-mode="amortizacion_tc">
+          <div class="compra-disambig-opt-title">Ya la pagué con TC, quiero apartar para pagar esa deuda</div>
+          <div class="compra-disambig-opt-hint">"Compré con tarjeta, ahora aparto $$ para cuando llegue el pago. Seguimiento."</div>
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="compra-disambig-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ LINK EXTERNA / AMORTIZACION MODAL (sesión §23) ============================ -->
+<!-- Un único modal con campos condicionales. data-mode controla el modo activo. -->
+<div class="modal-backdrop" id="link-compra-modal-backdrop" hidden>
+  <div class="modal modal-lg linkcompra-modal" role="dialog" aria-labelledby="link-compra-modal-title">
+    <div class="modal-header">
+      <h3 id="link-compra-modal-title">Vincular compra a movimiento</h3>
+      <button class="modal-close" id="link-compra-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta" id="link-compra-modal-meta">…</p>
+      <form id="link-compra-modal-form" class="modal-form linkcompra-form">
+        <input type="hidden" name="mode">
+        <input type="hidden" name="mov_id">
+
+        <!-- Paso 1 — Nombre/etiqueta -->
+        <div class="linkcompra-step">
+          <div class="linkcompra-step-head">
+            <span class="linkcompra-step-num">01</span>
+            <span class="linkcompra-step-title">Etiqueta de seguimiento</span>
+          </div>
+          <input class="linkcompra-input" type="text" name="nombre" placeholder="Ej: Silla escritorio" maxlength="200" required>
+        </div>
+
+        <!-- Paso 2 — Selección de movimiento -->
+        <div class="linkcompra-step">
+          <div class="linkcompra-step-head">
+            <span class="linkcompra-step-num">02</span>
+            <span class="linkcompra-step-title">Movimiento ya cargado</span>
+            <span class="linkcompra-step-count" id="link-compra-count"></span>
+          </div>
+          <div class="linkcompra-search">
+            <svg class="linkcompra-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+              <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input class="linkcompra-input linkcompra-input--search" type="text" name="busqueda" placeholder="Buscar por descripción o comercio…" autocomplete="off">
+          </div>
+          <div class="linkcompra-list" id="link-compra-mov-list" role="radiogroup" aria-label="Movimientos candidatos">
+            <p class="linkcompra-empty">Cargando movimientos…</p>
+          </div>
+        </div>
+
+        <!-- Paso 3a — Monto a amortizar (solo modo amortizacion_tc) -->
+        <div class="linkcompra-step" id="link-compra-amort-extra" hidden>
+          <div class="linkcompra-step-head">
+            <span class="linkcompra-step-num">03</span>
+            <span class="linkcompra-step-title">Monto a amortizar</span>
+          </div>
+          <div class="linkcompra-amount">
+            <span class="linkcompra-amount-currency">COP</span>
+            <input class="linkcompra-input linkcompra-input--amount" type="number" name="monto_amortizar" min="1000" step="1" placeholder="0">
+          </div>
+          <span class="modal-hint">Default: monto del movimiento seleccionado.</span>
+        </div>
+
+        <!-- Paso 3b — Qué hacer con lo apartado (solo modo wishlist_externa) -->
+        <div class="linkcompra-step" id="link-compra-externa-extra" hidden>
+          <div class="linkcompra-step-head">
+            <span class="linkcompra-step-num">03</span>
+            <span class="linkcompra-step-title">¿Qué hacer con lo apartado?</span>
+          </div>
+          <select class="linkcompra-input" name="devolver_ahorrado_a">
+            <option value="">— Dejar en compras_proyectadas (buffer) —</option>
+            <option value="banco_a_ahorros">Devolver a Banco A Ahorros</option>
+            <option value="banco_b_ahorros">Devolver a Banco B Ahorros</option>
+            <option value="banco_b_cajita_salidas">Mover a Cajita Salidas</option>
+          </select>
+          <span class="modal-hint">Solo aplica si tenías dinero ahorrado para esta compra.</span>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="link-compra-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="link-compra-modal-confirm">Vincular</button>
+        </div>
+        <span class="modal-status" id="link-compra-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ LIQUIDAR AMORTIZACION MODAL (sesión §23) ============================ -->
+<div class="modal-backdrop" id="liquidar-amort-modal-backdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-labelledby="liquidar-amort-modal-title">
+    <div class="modal-header">
+      <h3 id="liquidar-amort-modal-title">💰 Liquidar amortización</h3>
+      <button class="modal-close" id="liquidar-amort-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta" id="liquidar-amort-modal-meta">…</p>
+      <form id="liquidar-amort-modal-form" class="modal-form">
+        <input type="hidden" name="cp_id">
+        <label>Cuenta destino del dinero apartado
+          <select name="cuenta_destino">
+            <option value="banco_a_ahorros">Banco A Ahorros</option>
+            <option value="banco_b_ahorros">Banco B Ahorros</option>
+            <option value="banco_b_cajita_salidas">Banco B Cajita Salidas</option>
+          </select>
+          <span class="modal-hint">A dónde se transfiere el ahorrado de compras_proyectadas. Por defecto la cuenta líquida desde donde el banco descontó el pago TC.</span>
+        </label>
+        <label>Fecha de la liquidación
+          <input type="date" name="fecha">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="liquidar-amort-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-success" id="liquidar-amort-modal-confirm">Liquidar</button>
+        </div>
+        <span class="modal-status" id="liquidar-amort-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ RECURRENTES MODAL ============================ -->
+<div class="modal-backdrop" id="recurrentes-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog" aria-labelledby="recurrentes-modal-title">
+    <div class="modal-header">
+      <h3 id="recurrentes-modal-title">📌 Eventos recurrentes</h3>
+      <button class="modal-close" id="recurrentes-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta">Eventos predecibles que se repiten cada mes (nómina, arriendo, suscripciones, etc). Alimentan el calendario y las proyecciones del Plan financiero.</p>
+
+      <div class="recurrentes-list" id="recurrentes-list"></div>
+
+      <hr style="margin:16px 0;border:none;border-top:1px solid var(--border-color)">
+
+      <h4 style="margin:0 0 12px 0">Agregar / Editar</h4>
+      <form id="recurrentes-form" class="modal-form">
+        <input type="hidden" name="id">
+        <div class="modal-row">
+          <label>Tipo
+            <select name="tipo">
+              <option value="gasto">💸 Gasto</option>
+              <option value="ingreso">💰 Ingreso</option>
+            </select>
+          </label>
+          <label>Día del mes
+            <input type="number" name="dia_mes" min="1" max="31" required>
+          </label>
+          <label>Monto (COP)
+            <input type="number" name="monto" min="1" step="1" required>
+          </label>
+        </div>
+        <label>Descripción
+          <input type="text" name="descripcion" required maxlength="200">
+        </label>
+        <div class="modal-row">
+          <label>Categoría
+            <select name="categoria"></select>
+          </label>
+          <label>Subcategoría
+            <select name="subcategoria"></select>
+          </label>
+          <label>Cuenta
+            <select name="cuenta"></select>
+          </label>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" name="activo" checked>
+          Activo (se incluye en proyecciones)
+        </label>
+        <label>Regla de fecha
+          <select name="regla_dia" aria-describedby="rec-regla-dia-hint">
+            <option value="">Sin regla — día fijo del mes</option>
+            <option value="dia_habil_anterior">Día hábil anterior si cae fin de semana o festivo</option>
+            <option value="nomina_q2_habil">Nómina 2ª quincena (30/29/27 según mes) + día hábil anterior</option>
+          </select>
+          <small id="rec-regla-dia-hint" style="font-size:11px;color:var(--text-tertiary);margin-top:4px;display:block">
+            Solo aplica a recurrentes con fecha sensible a días hábiles, como nóminas en Colombia.
+          </small>
+        </label>
+        <label>Patrón para identificar el movimiento real
+          <input type="text" name="patron_match" maxlength="100" placeholder="ej: nombre del comercio" aria-describedby="rec-patron-hint">
+          <small id="rec-patron-hint" style="font-size:11px;color:var(--text-tertiary);margin-top:4px;display:block">
+            Substring (case-insensitive) que aparece en el remitente o descripción del movimiento real.
+            Evita doble conteo: si la nómina ya entró, el motor no la proyecta otra vez.
+          </small>
+        </label>
+        <label>Notas
+          <input type="text" name="notas" maxlength="200">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="recurrentes-form-clear">Limpiar formulario</button>
+          <button type="submit" class="btn btn-primary" id="recurrentes-form-save">Guardar</button>
+        </div>
+        <span class="modal-status" id="recurrentes-form-status"></span>
+      </form>
+
+      <hr style="margin:16px 0;border:none;border-top:1px solid var(--border-color)">
+
+      <h4 style="margin:0 0 12px 0">💳 Fechas de Tarjetas de Crédito</h4>
+      <div class="recurrentes-tc-list" id="recurrentes-tc-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ FONDO MODAL ============================ -->
+<div class="modal-backdrop" id="fondo-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog" aria-labelledby="fondo-modal-title">
+    <div class="modal-header">
+      <h3 id="fondo-modal-title">Nuevo fondo</h3>
+      <button class="modal-close" id="fondo-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="fondo-modal-meta"></div>
+      <form id="fondo-modal-form" class="modal-form">
+        <input type="hidden" name="id">
+        <label>Nombre del fondo
+          <input type="text" name="nombre" placeholder="Ej: SOAT 2027, Tecnomecánica anual..." required maxlength="200">
+        </label>
+        <div class="modal-row">
+          <label>Monto objetivo (COP)
+            <input type="number" name="monto_objetivo" min="1000" step="1" required>
+          </label>
+          <label>Fecha de uso prevista
+            <input type="date" name="fecha_uso_prevista">
+            <span class="modal-hint">Cuándo necesitarás la plata acumulada</span>
+          </label>
+          <label>Periodicidad
+            <select name="periodicidad">
+              <option value="unica">Única vez</option>
+              <option value="anual">Anual</option>
+              <option value="semestral">Semestral</option>
+              <option value="trimestral">Trimestral</option>
+              <option value="irregular">Irregular</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-row">
+          <label>Aporte mensual (COP)
+            <input type="number" name="aporte_mensual" min="0" step="1" value="0">
+            <span class="modal-hint">Cuánto vas a aportar cada mes a este fondo</span>
+          </label>
+          <label>Día del aporte
+            <input type="number" name="dia_aporte" min="1" max="31" value="15">
+          </label>
+          <label>Estado
+            <select name="estado">
+              <option value="activo">✓ Activo</option>
+              <option value="pausado">⏸ Pausado</option>
+              <option value="cancelado">✖ Cancelado</option>
+            </select>
+          </label>
+        </div>
+        <label>Ahorrado actual (COP)
+          <input type="number" name="ahorrado_actual" min="0" step="1" value="0">
+          <span class="modal-hint">Cuánto ya tienes acumulado en la cajita para este fondo (manual)</span>
+        </label>
+        <div class="modal-row">
+          <label>Cuenta origen del aporte
+            <select name="cuenta_origen_aporte"></select>
+            <span class="modal-hint">De qué cuenta sale cada aporte mensual</span>
+          </label>
+          <label>Cuenta del fondo (cajita)
+            <select name="cuenta_fondo"></select>
+            <span class="modal-hint">Dónde se acumula el dinero (típicamente la cajita Nu para este fondo)</span>
+          </label>
+        </div>
+        <div class="modal-row">
+          <label>Categoría del gasto futuro
+            <select name="categoria_gasto"></select>
+          </label>
+          <label>Subcategoría
+            <select name="subcategoria_gasto"></select>
+          </label>
+        </div>
+        <label>Notas
+          <textarea name="notas" rows="2" placeholder="Detalles, link a info, etc."></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="fondo-modal-delete" hidden>🗑 Eliminar</button>
+          <button type="button" class="btn btn-ghost" id="fondo-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="fondo-modal-save">Guardar</button>
+          <button type="button" class="btn btn-success" id="fondo-modal-aportar" hidden>💰 Aportar ahora</button>
+          <button type="button" class="btn btn-success" id="fondo-modal-ejecutar" hidden>🛒 Ejecutar gasto</button>
+        </div>
+        <span class="modal-status" id="fondo-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ APORTE FONDO MODAL ============================ -->
+<div class="modal-backdrop" id="aporte-modal-backdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-labelledby="aporte-modal-title">
+    <div class="modal-header">
+      <h3 id="aporte-modal-title">💰 Aportar al fondo</h3>
+      <button class="modal-close" id="aporte-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta" id="aporte-modal-meta">Se creará una transferencia interna desde la cuenta origen a la cajita del fondo, y se sumará al ahorrado.</p>
+      <form id="aporte-modal-form" class="modal-form">
+        <input type="hidden" name="id">
+        <label>Monto a aportar (COP)
+          <input type="number" name="monto" min="1" step="1" required>
+        </label>
+        <label>Fecha
+          <input type="date" name="fecha">
+        </label>
+        <label>Descripción (opcional)
+          <input type="text" name="descripcion" maxlength="200">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="aporte-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-success">Confirmar aporte</button>
+        </div>
+        <span class="modal-status" id="aporte-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ ABONAR A COMPRA MODAL (sesión 2026-05-30) ============================ -->
+<div class="modal-backdrop" id="aporte-compra-modal-backdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-labelledby="aporte-compra-modal-title">
+    <div class="modal-header">
+      <h3 id="aporte-compra-modal-title">💰 Abonar a compra</h3>
+      <button class="modal-close" id="aporte-compra-modal-close" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta" id="aporte-compra-modal-meta"></p>
+      <form id="aporte-compra-modal-form" class="modal-form">
+        <input type="hidden" name="id">
+        <label>Monto a abonar (COP)
+          <input type="number" name="monto" min="1000" step="1" required>
+        </label>
+        <label>Cuenta de origen
+          <select name="cuenta_origen"></select>
+        </label>
+        <label>Fecha
+          <input type="date" name="fecha">
+        </label>
+        <label>Descripción (opcional)
+          <input type="text" name="descripcion" maxlength="200">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="aporte-compra-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="aporte-compra-modal-confirm">Registrar abono</button>
+        </div>
+        <span class="modal-status" id="aporte-compra-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ ASIGNAR SALDO LIBRE MODAL ============================ -->
+<!-- Reparte el saldo libre de `compras_proyectadas` (Diferencia > 0) entre compras,
+     subiendo su `ahorrado`. NO mueve plata (ya está apartada) → usa update_compra. -->
+<div class="modal-backdrop" id="asignar-saldo-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog" aria-labelledby="asignar-saldo-modal-title">
+    <div class="modal-header">
+      <h3 id="asignar-saldo-modal-title">📥 Asignar saldo libre</h3>
+      <button class="modal-close" id="asignar-saldo-modal-close" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta" id="asignar-saldo-modal-meta"></p>
+      <div class="asignar-saldo-list" id="asignar-saldo-list"></div>
+      <div class="asignar-saldo-footer">
+        <div class="asignar-saldo-totals">
+          <span>Disponible <strong id="asignar-saldo-disponible">$0</strong></span>
+          <span>Asignado <strong id="asignar-saldo-asignado">$0</strong></span>
+          <span>Restante <strong id="asignar-saldo-restante">$0</strong></span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="asignar-saldo-modal-cancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="asignar-saldo-modal-confirm">Asignar</button>
+      </div>
+      <span class="modal-status" id="asignar-saldo-modal-status"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ EJECUTAR FONDO MODAL ============================ -->
+<div class="modal-backdrop" id="ejecutar-fondo-modal-backdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-labelledby="ejecutar-fondo-modal-title">
+    <div class="modal-header">
+      <h3 id="ejecutar-fondo-modal-title">🛒 Ejecutar fondo</h3>
+      <button class="modal-close" id="ejecutar-fondo-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta" id="ejecutar-fondo-modal-meta">Se creará un gasto desde la cajita del fondo y se marcará como ejecutado.</p>
+      <form id="ejecutar-fondo-modal-form" class="modal-form">
+        <input type="hidden" name="id">
+        <label>Monto real (COP)
+          <input type="number" name="monto_real" min="1" step="1" required>
+          <span class="modal-hint">Si el costo cambió respecto al objetivo, ajusta acá.</span>
+        </label>
+        <label>Descripción
+          <input type="text" name="descripcion" maxlength="200">
+        </label>
+        <div class="modal-row">
+          <label>Fecha
+            <input type="date" name="fecha">
+          </label>
+          <label>Categoría
+            <select name="categoria"></select>
+          </label>
+          <label>Subcategoría
+            <select name="subcategoria"></select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="ejecutar-fondo-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-success">Confirmar y crear gasto</button>
+        </div>
+        <span class="modal-status" id="ejecutar-fondo-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ QUINCENA MODAL ============================ -->
+<div class="modal-backdrop" id="quincena-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog">
+    <div class="modal-header">
+      <h3 id="quincena-modal-title">Quincena</h3>
+      <button class="modal-close" id="quincena-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="quincena-modal-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ OBLIGACION MODAL ============================ -->
+<div class="modal-backdrop" id="obligacion-modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="obligacion-modal-title">
+    <div class="modal-header">
+      <h3 id="obligacion-modal-title">Detalle de obligación</h3>
+      <button class="modal-close" id="obligacion-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="obligacion-modal-content"></div>
+
+      <div id="obligacion-modal-actions" class="modal-actions" style="flex-wrap:wrap;margin-top:16px">
+        <button type="button" class="btn btn-success" id="obligacion-btn-pagar">💵 Registrar pago completo</button>
+        <button type="button" class="btn btn-primary" id="obligacion-btn-ejecutar-tc" hidden>💳 Ejecutar pago TC</button>
+        <button type="button" class="btn btn-outline" id="obligacion-btn-parcial">✂ Pago parcial</button>
+        <button type="button" class="btn btn-ghost" id="obligacion-btn-aplazar">⏸ Aplazar</button>
+        <button type="button" class="btn btn-ghost" id="obligacion-btn-cancelar">✖ Cancelar obligación</button>
+        <button type="button" class="btn btn-ghost" id="obligacion-btn-volver-pendiente" hidden>↩ Volver a pendiente</button>
+      </div>
+
+      <!-- Sub-form para ejecutar pago TC: edición de monto y cuenta origen -->
+      <div id="obligacion-ejecutar-tc-form" hidden style="margin-top:16px;padding:14px;background:var(--bg-muted,#f8fafc);border-radius:8px;border:1px solid rgba(99,102,241,.20)">
+        <h4 style="margin:0 0 12px 0;font-size:var(--fs-base);color:var(--brand-primary)">💳 Detalles del pago</h4>
+        <div id="obligacion-tc-presets" class="tc-pago-presets"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:var(--fs-xs);color:var(--text-secondary)">
+            Monto a pagar (COP)
+            <input type="number" id="obligacion-tc-monto" min="1" step="1" style="font-size:var(--fs-sm)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:var(--fs-xs);color:var(--text-secondary)">
+            Fecha del pago
+            <input type="date" id="obligacion-tc-fecha" style="font-size:var(--fs-sm)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:var(--fs-xs);color:var(--text-secondary);grid-column:1/-1">
+            Cuenta de origen
+            <select id="obligacion-tc-cuenta" style="font-size:var(--fs-sm)" aria-describedby="obligacion-tc-cuenta-hint"></select>
+            <small id="obligacion-tc-cuenta-hint" style="font-size:10px;color:var(--text-tertiary)"></small>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:var(--fs-xs);color:var(--text-secondary);grid-column:1/-1">
+            Descripción
+            <input type="text" id="obligacion-tc-desc" style="font-size:var(--fs-sm)">
+          </label>
+        </div>
+        <div class="modal-actions" style="margin-top:12px">
+          <button type="button" class="btn btn-ghost" id="obligacion-tc-cancelar">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="obligacion-tc-confirmar">✓ Confirmar pago</button>
+        </div>
+      </div>
+
+      <!-- Sub-form para pago parcial -->
+      <div id="obligacion-parcial-form" hidden style="margin-top:16px">
+        <label>Monto pagado parcial (COP)
+          <input type="number" id="obligacion-parcial-monto" min="1" step="1">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="obligacion-parcial-cancelar">Cancelar</button>
+          <button type="button" class="btn btn-success" id="obligacion-parcial-confirmar">Confirmar parcial</button>
+        </div>
+      </div>
+
+      <!-- Sub-form para aplazar -->
+      <div id="obligacion-aplazar-form" hidden style="margin-top:16px">
+        <label>Nueva fecha
+          <input type="date" id="obligacion-aplazar-fecha">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="obligacion-aplazar-cancelar">Cancelar</button>
+          <button type="button" class="btn btn-success" id="obligacion-aplazar-confirmar">Aplazar</button>
+        </div>
+      </div>
+
+      <span class="modal-status" id="obligacion-modal-status"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ CUENTA DETALLE MODAL ============================ -->
+<div class="modal-backdrop" id="cuenta-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog" aria-labelledby="cuenta-modal-title">
+    <div class="modal-header">
+      <h3 id="cuenta-modal-title">Detalle de cuenta</h3>
+      <button class="modal-close" id="cuenta-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="cuenta-modal-content"></div>
+
+      <!-- Sub-form: Reconciliar saldo -->
+      <div id="reconciliar-form" hidden style="margin-top:16px;padding:14px;background:var(--bg-muted,#f8fafc);border-radius:10px;border:1px solid rgba(245,158,11,.25)">
+        <h4 style="margin:0 0 4px 0;font-size:var(--fs-base)">🧮 Reconciliar con saldo real</h4>
+        <p style="margin:0 0 12px 0;font-size:var(--fs-xs);color:var(--text-secondary)">
+          Cuando el saldo del sistema no coincide con el de tu banco o billetera, ingresa el saldo real y el sistema creará un movimiento de ajuste automático.
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">
+          <div>
+            <div style="font-size:var(--fs-xs);color:var(--text-secondary);margin-bottom:4px">Saldo según sistema</div>
+            <div id="reconciliar-saldo-sistema" style="font-size:var(--fs-lg);font-weight:700">—</div>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:var(--fs-xs);color:var(--text-secondary)">
+            Tu saldo real (COP)
+            <input type="number" id="reconciliar-saldo-real" step="1" style="font-weight:700">
+          </label>
+        </div>
+        <div id="reconciliar-diff" style="margin-top:10px;padding:10px;border-radius:6px;font-size:var(--fs-sm);display:none"></div>
+        <div class="modal-actions" style="margin-top:12px">
+          <button type="button" class="btn btn-ghost" id="reconciliar-cancelar">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="reconciliar-confirmar">✓ Crear ajuste</button>
+        </div>
+      </div>
+
+      <span class="modal-status" id="cuenta-modal-status"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CUENTA: CREAR / EDITAR MODAL ==================== -->
+<div class="modal-backdrop" id="cuenta-edit-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog" aria-labelledby="cuenta-edit-modal-title">
+    <div class="modal-header">
+      <h3 id="cuenta-edit-modal-title">Nueva cuenta</h3>
+      <button class="modal-close" id="cuenta-edit-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="cuenta-edit-modal-meta"></div>
+      <form id="cuenta-edit-form" class="modal-form">
+        <div class="modal-row">
+          <label>ID de la cuenta
+            <input type="text" name="cuenta_id" placeholder="ej: banco_b_tarjeta_nueva" required maxlength="40">
+            <span class="modal-hint">Minúsculas, números y guion bajo. No se puede cambiar después.</span>
+          </label>
+          <label>Nombre corto
+            <input type="text" name="short" placeholder="ej: Banco B TC nueva" maxlength="40">
+            <span class="modal-hint">Como se muestra en el dashboard</span>
+          </label>
+        </div>
+        <div class="modal-row">
+          <label>Banco
+            <input type="text" name="banco" placeholder="Banco A, Banco B, …" maxlength="80">
+          </label>
+          <label>Tipo
+            <select name="tipo">
+              <option value="cuenta_ahorros">Cuenta de ahorros</option>
+              <option value="tarjeta_credito">Tarjeta de crédito</option>
+              <option value="cajita">Cajita / bolsillo</option>
+              <option value="efectivo">Efectivo</option>
+              <option value="cdt">CDT</option>
+              <option value="ahorro">Ahorro / apartado</option>
+              <option value="cuenta_virtual">Cuenta virtual</option>
+            </select>
+          </label>
+          <label>Naturaleza
+            <select name="naturaleza">
+              <option value="activo">Activo (suma al patrimonio)</option>
+              <option value="pasivo">Pasivo / deuda (resta)</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-row">
+          <label>Saldo inicial (COP)
+            <input type="number" name="saldo_inicial" step="0.01" value="0">
+            <span class="modal-hint">Saldo a la fecha de corte. Para TC: deuda actual.</span>
+          </label>
+          <label>Fecha de corte del saldo
+            <input type="date" name="fecha_corte">
+            <span class="modal-hint">Fecha del saldo inicial. Vacío = empieza en $0 sin historial.</span>
+          </label>
+          <label>Últimos 4 dígitos
+            <input type="text" name="last_4" placeholder="0000" maxlength="4" pattern="\d{4}">
+          </label>
+        </div>
+        <div class="modal-row">
+          <label>Cupo / límite (COP)
+            <input type="number" name="limite" min="0" step="1" value="0">
+            <span class="modal-hint">Solo tarjetas de crédito</span>
+          </label>
+          <label>Día de corte
+            <input type="number" name="dia_corte" min="1" max="31">
+            <span class="modal-hint">Solo TC</span>
+          </label>
+          <label>Día de pago
+            <input type="number" name="dia_pago" min="1" max="31">
+            <span class="modal-hint">Solo TC</span>
+          </label>
+        </div>
+        <div class="modal-row">
+          <label>Tasa anual (EA, decimal)
+            <input type="number" name="tasa_anual" min="0" step="0.0001" value="0">
+            <span class="modal-hint">Ej: 0.0925 para 9.25%. Solo cajitas/CDT con interés.</span>
+          </label>
+          <label>Capitalización
+            <select name="tipo_capitalizacion">
+              <option value="">Ninguna</option>
+              <option value="diaria">Diaria</option>
+            </select>
+          </label>
+          <label>Color
+            <input type="color" name="color" value="#94a3b8">
+          </label>
+        </div>
+        <label>Notas
+          <textarea name="notas" rows="2" placeholder="Detalles de la cuenta"></textarea>
+        </label>
+        <p class="modal-hint" id="cuenta-edit-last4-aviso" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cuenta-edit-delete" hidden>🗑 Desactivar</button>
+          <button type="button" class="btn btn-success" id="cuenta-edit-reactivar" hidden>✓ Reactivar</button>
+          <button type="button" class="btn btn-ghost" id="cuenta-edit-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="cuenta-edit-save">Guardar</button>
+        </div>
+        <span class="modal-status" id="cuenta-edit-modal-status"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ DIA MODAL ============================ -->
+<div class="modal-backdrop" id="dia-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog" aria-labelledby="dia-modal-title">
+    <div class="modal-header">
+      <h3 id="dia-modal-title">Detalle del día</h3>
+      <button class="modal-close" id="dia-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="dia-modal-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ VINCULAR RECURRENTE ↔ MOVIMIENTO REAL (feature 9) ============================ -->
+<!-- Caso de uso: nómina esperada el día 30 pero entró el 28 (banco la anticipó por -->
+<!-- fin de semana). El user toca "🔗 Vincular con movimiento real" en el evento -->
+<!-- esperado → este modal lista los movs candidatos (mismo tipo + cuenta + ventana -->
+<!-- ±7d) → user elige uno → guarda nota link_recurrente:<rec_id>:<fecha> en el mov. -->
+<div class="modal-backdrop" id="vincular-rec-modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="vincular-rec-modal-title">
+    <div class="modal-header">
+      <h3 id="vincular-rec-modal-title">Vincular con movimiento real</h3>
+      <button class="modal-close" id="vincular-rec-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-intro" id="vincular-rec-modal-intro"></p>
+      <div id="vincular-rec-modal-list" class="vincular-rec-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="vincular-rec-cancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="vincular-rec-confirm">🔗 Vincular</button>
+      </div>
+      <span class="modal-status" id="vincular-rec-modal-status"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ BUDGET CATEGORY DETAIL MODAL ============================ -->
+<div class="modal-backdrop" id="budget-cat-modal-backdrop" hidden>
+  <div class="modal modal-lg" role="dialog" aria-labelledby="budget-cat-modal-title">
+    <div class="modal-header">
+      <h3 id="budget-cat-modal-title">Detalle de categoría</h3>
+      <button class="modal-close" id="budget-cat-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <!-- KPIs de la categoría con los filtros aplicados -->
+      <div class="bcm-kpis" id="budget-cat-kpis"></div>
+
+      <!-- Filtros -->
+      <div class="bcm-filters">
+        <div class="bcm-filter">
+          <label for="budget-cat-filter-range">Rango</label>
+          <select id="budget-cat-filter-range">
+            <option value="month">Mes actual</option>
+            <option value="last3">Últimos 3 meses</option>
+            <option value="last6">Últimos 6 meses</option>
+            <option value="year">Año actual</option>
+            <option value="all">Todo el histórico</option>
+            <option value="custom">Personalizado…</option>
+          </select>
+        </div>
+        <div class="bcm-filter bcm-filter--custom" id="budget-cat-custom-range" hidden>
+          <label>Desde
+            <input type="date" id="budget-cat-filter-from">
+          </label>
+          <label>Hasta
+            <input type="date" id="budget-cat-filter-to">
+          </label>
+        </div>
+        <div class="bcm-filter">
+          <label for="budget-cat-filter-subcat">Subcategoría</label>
+          <select id="budget-cat-filter-subcat">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="bcm-filter">
+          <label for="budget-cat-filter-cuenta">Cuenta</label>
+          <select id="budget-cat-filter-cuenta">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="bcm-filter bcm-filter--search">
+          <label for="budget-cat-filter-search">Buscar</label>
+          <input type="search" id="budget-cat-filter-search" placeholder="Descripción, comercio…">
+        </div>
+        <button type="button" class="btn btn-ghost bcm-clear-btn" id="budget-cat-clear-filters">Limpiar filtros</button>
+      </div>
+
+      <!-- Lista de transacciones -->
+      <div class="bcm-list" id="budget-cat-list"></div>
+
+      <!-- Paginación -->
+      <div class="bcm-pagination" id="budget-cat-pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ MODAL CONFIRM (genérico) ============================ -->
+<!-- Bug #16 (audit qa-tester 2026-05-23): reemplaza los 7 confirm() nativos que
+     rompían el look custom. Reusa el modal-backdrop estándar → hereda animación,
+     scroll-lock, glass, Escape-cierra, click-backdrop-cierra. -->
+<div class="modal-backdrop" id="confirm-modal-backdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message">
+    <div class="modal-header">
+      <h3 id="confirm-modal-title">Confirmar</h3>
+      <button class="modal-close" id="confirm-modal-close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-meta" id="confirm-modal-message" style="white-space: pre-line"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirm-modal-cancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="confirm-modal-confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" hidden></div>
+
+<!-- Dev local: dev-config.js (git-ignored) define window.__DEV_CONFIG__ con
+     WEB_APP_URL+SECRET+CSV_URL. En prod CF Pages no existe → app.js usa /api. -->
+<script src="dev-config.js"></script>
+<script src="app.js?v=95"></script>
+<script src="timeline-rio.js?v=2"></script>
+<script src="date-picker-editorial.js?v=3"></script>
+<script src="select-editorial.js?v=2"></script>
+</body>
+</html>
